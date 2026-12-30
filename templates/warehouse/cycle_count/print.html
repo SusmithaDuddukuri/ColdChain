@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Cycle Counts report{% endblock %}
+{% block content %}
+<h1>Cycle Counts</h1>
+<p><a href="{% url 'warehouse:cycle_count_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Expected qty</th>
+        <td>
+          {{ record.expected_qty|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Counted qty</th>
+        <td>
+          {{ record.counted_qty|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Variance qty</th>
+        <td>
+          {{ record.variance_qty|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Counted by</th>
+        <td>
+          {{ record.counted_by|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

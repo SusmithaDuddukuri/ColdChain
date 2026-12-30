@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Vaccine Lots report{% endblock %}
+{% block content %}
+<h1>Vaccine Lots</h1>
+<p><a href="{% url 'pharma:vaccine_lot_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Vaccine name</th>
+        <td>
+          {{ record.vaccine_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Dose count</th>
+        <td>
+          {{ record.dose_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Expiry date</th>
+        <td>
+          {{ record.expiry_date|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Vvm stage</th>
+        <td>
+          {{ record.vvm_stage|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

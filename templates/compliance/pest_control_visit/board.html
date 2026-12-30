@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Pest Control Visits board{% endblock %}
+{% block theme %}theme-compliance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'compliance:index' %}">Compliance</a>
+  <span>/</span>
+  <a href="{% url 'compliance:pest_control_visit_list' %}">Pest Control Visits</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Pest Control Visits board</h1>
+  <a class="btn btn-ghost" href="{% url 'compliance:pest_control_visit_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Agency name</dt>
+            <dd>
+              {{ record.agency_name|default:"—" }}
+            </dd>
+            <dt>Trap count</dt>
+            <dd>
+              {{ record.trap_count|default_if_none:"—" }}
+            </dd>
+            <dt>Activity found</dt>
+            <dd>
+              {% if record.activity_found %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Next visit date</dt>
+            <dd>
+              {{ record.next_visit_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'compliance:pest_control_visit_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Number Sequences report{% endblock %}
+{% block content %}
+<h1>Number Sequences</h1>
+<p><a href="{% url 'administration:number_sequence_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Prefix text</th>
+        <td>
+          {{ record.prefix_text|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Next number</th>
+        <td>
+          {{ record.next_number|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Padding digits</th>
+        <td>
+          {{ record.padding_digits|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reset yearly</th>
+        <td>
+          {% if record.reset_yearly %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

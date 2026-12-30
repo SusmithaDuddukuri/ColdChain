@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="card profile-card">
+  <div class="cover"></div>
+  <div class="profile-head">
+    <div class="big-avatar">{% include "partials/avatar.html" %}</div>
+    <div>
+      <h1>{{ user.get_full_name|default:user.username }}</h1>
+      <p class="muted">{{ details.job_title|default:"Add your job title" }}{% if details.organisation %} · {{ details.organisation }}{% endif %}</p>
+    </div>
+    <a class="btn btn-primary push" data-test="edit-profile" href="{% url 'profile_edit' %}">Edit profile</a>
+  </div>
+</section>
+<div class="stats">
+  <div class="stat"><strong>{{ change_total }}</strong><span>Actions taken</span></div>
+  <div class="stat"><strong>{{ created_total }}</strong><span>Records created</span></div>
+  <div class="stat"><strong>{{ updated_total }}</strong><span>Updates made</span></div>
+</div>
+<section class="card">
+  <h2>Details</h2>
+  <dl class="details">
+    <div class="detail"><dt>Username</dt><dd>{{ user.username }}</dd></div>
+    <div class="detail"><dt>Email</dt><dd>{{ user.email|default:"—" }}</dd></div>
+    <div class="detail"><dt>Phone</dt><dd>{{ details.phone|default:"—" }}</dd></div>
+    <div class="detail"><dt>City</dt><dd>{{ details.city|default:"—" }}</dd></div>
+    <div class="detail"><dt>Member since</dt><dd>{{ user.date_joined|date:"d M Y" }}</dd></div>
+    <div class="detail"><dt>Last sign in</dt><dd>{{ user.last_login|date:"d M Y, H:i"|default:"—" }}</dd></div>
+    <div class="detail wide"><dt>About me</dt><dd>{{ details.bio|default:"—"|linebreaksbr }}</dd></div>
+  </dl>
+</section>
+<section class="card">
+  <h2>Recent activity</h2>
+  <ul class="list">
+    {% for entry in recent %}
+      <li><span>{{ entry.action|capfirst }} · {{ entry.record_text }}</span><span class="muted">{{ entry.created_at|date:"d M, H:i" }}</span></li>
+    {% empty %}
+      <li>Nothing yet. Records you add or change will appear here.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

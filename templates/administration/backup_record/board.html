@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Backup Records board{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <a href="{% url 'administration:backup_record_list' %}">Backup Records</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Backup Records board</h1>
+  <a class="btn btn-ghost" href="{% url 'administration:backup_record_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Size mb</dt>
+            <dd>
+              {{ record.size_mb|default_if_none:"—" }}
+            </dd>
+            <dt>Duration seconds</dt>
+            <dd>
+              {{ record.duration_seconds|default_if_none:"—" }}
+            </dd>
+            <dt>Storage location</dt>
+            <dd>
+              {{ record.storage_location|default:"—" }}
+            </dd>
+            <dt>Verified</dt>
+            <dd>
+              {% if record.verified %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'administration:backup_record_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

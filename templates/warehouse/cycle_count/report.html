@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Cycle Counts report{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:cycle_count_list' %}">Cycle Counts</a>
+  <span>/</span>
+  <span>Report</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Cycle Counts report</h1>
+    <p class="muted">{{ total }} record{{ total|pluralize }} in this selection</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'warehouse:cycle_count_list' %}?{{ query }}">← Back to list</a>
+</header>
+<section class="card">
+  <h2>By status</h2>
+  {% for row in by_status %}
+    <div class="meter">
+      <a href="{% url 'warehouse:cycle_count_list' %}?status={{ row.value }}">{{ row.label }}</a>
+      <span class="bar"><span style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.count }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<div class="report-grid">
+  <section class="card">
+    <h2>Expected qty</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ expected_qty_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ expected_qty_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ expected_qty_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ expected_qty_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ expected_qty_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Counted qty</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ counted_qty_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ counted_qty_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ counted_qty_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ counted_qty_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ counted_qty_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Variance qty</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ variance_qty_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ variance_qty_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ variance_qty_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ variance_qty_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ variance_qty_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Priority rank</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ priority_rank_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ priority_rank_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ priority_rank_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ priority_rank_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ priority_rank_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Review on</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ review_on_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ review_on_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ review_on_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

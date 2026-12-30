@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Vial Monitors board{% endblock %}
+{% block theme %}theme-pharma{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'pharma:index' %}">Pharma &amp; Vaccines</a>
+  <span>/</span>
+  <a href="{% url 'pharma:vial_monitor_list' %}">Vial Monitors</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Vial Monitors board</h1>
+  <a class="btn btn-ghost" href="{% url 'pharma:vial_monitor_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Vvm stage</dt>
+            <dd>
+              {{ record.vvm_stage|default_if_none:"—" }}
+            </dd>
+            <dt>Vial count</dt>
+            <dd>
+              {{ record.vial_count|default_if_none:"—" }}
+            </dd>
+            <dt>Usable</dt>
+            <dd>
+              {% if record.usable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Checked by</dt>
+            <dd>
+              {{ record.checked_by|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'pharma:vial_monitor_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

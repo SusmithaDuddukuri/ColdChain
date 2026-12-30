@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Air Waybills board{% endblock %}
+{% block theme %}theme-shipments{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'shipments:index' %}">Shipments</a>
+  <span>/</span>
+  <a href="{% url 'shipments:air_waybill_list' %}">Air Waybills</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Air Waybills board</h1>
+  <a class="btn btn-ghost" href="{% url 'shipments:air_waybill_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Awb number</dt>
+            <dd>
+              {{ record.awb_number|default:"—" }}
+            </dd>
+            <dt>Airline name</dt>
+            <dd>
+              {{ record.airline_name|default:"—" }}
+            </dd>
+            <dt>Flight number</dt>
+            <dd>
+              {{ record.flight_number|default:"—" }}
+            </dd>
+            <dt>Chargeable (kg)</dt>
+            <dd>
+              {{ record.chargeable_kg|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'shipments:air_waybill_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

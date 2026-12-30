@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Forklift Trucks{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <span>Forklift Trucks</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Forklift Trucks</h1>
+    <p class="muted">{{ total }} forklift truck record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'warehouse:forklift_truck_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'warehouse:forklift_truck_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'warehouse:forklift_truck_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'warehouse:forklift_truck_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'warehouse:forklift_truck_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'warehouse:forklift_truck_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'warehouse:forklift_truck_create' %}">＋ New forklift truck</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Cold rated</span>
+    <select class="input" name="cold_rated">
+      <option value="">Any</option>
+      <option value="yes" {% if request.GET.cold_rated == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if request.GET.cold_rated == "no" %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Lift capacity (kg) from</span>
+        <input class="input" type="number" name="lift_capacity_kg_from" value="{{ request.GET.lift_capacity_kg_from }}">
+      </label>
+      <label class="field">
+        <span>Lift capacity (kg) to</span>
+        <input class="input" type="number" name="lift_capacity_kg_to" value="{{ request.GET.lift_capacity_kg_to }}">
+      </label>
+      <label class="field">
+        <span>Battery (%) from</span>
+        <input class="input" type="number" name="battery_percent_from" value="{{ request.GET.battery_percent_from }}">
+      </label>
+      <label class="field">
+        <span>Battery (%) to</span>
+        <input class="input" type="number" name="battery_percent_to" value="{{ request.GET.battery_percent_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'warehouse:forklift_truck_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'warehouse:forklift_truck_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "lift_capacity_kg" %}asc{% elif sort == "-lift_capacity_kg" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "lift_capacity_kg" %}-{% endif %}lift_capacity_kg">Lift capacity (kg)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "battery_percent" %}asc{% elif sort == "-battery_percent" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "battery_percent" %}-{% endif %}battery_percent">Battery (%)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "operator_name" %}asc{% elif sort == "-operator_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "operator_name" %}-{% endif %}operator_name">Operator name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "cold_rated" %}asc{% elif sort == "-cold_rated" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "cold_rated" %}-{% endif %}cold_rated">Cold rated</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Lift capacity (kg)">
+            {{ record.lift_capacity_kg|default_if_none:"—" }}
+          </td>
+          <td data-label="Battery (%)">
+            {{ record.battery_percent|default_if_none:"—" }}
+          </td>
+          <td data-label="Operator name">
+            {{ record.operator_name|default:"—" }}
+          </td>
+          <td data-label="Cold rated">
+            {% if record.cold_rated %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'warehouse:forklift_truck_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'warehouse:forklift_truck_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'warehouse:forklift_truck_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No forklift trucks match. 
+            <a href="{% url 'warehouse:forklift_truck_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

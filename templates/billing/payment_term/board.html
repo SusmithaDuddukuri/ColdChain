@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Payment Terms board{% endblock %}
+{% block theme %}theme-billing{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'billing:index' %}">Billing</a>
+  <span>/</span>
+  <a href="{% url 'billing:payment_term_list' %}">Payment Terms</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Payment Terms board</h1>
+  <a class="btn btn-ghost" href="{% url 'billing:payment_term_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Due days</dt>
+            <dd>
+              {{ record.due_days|default_if_none:"—" }}
+            </dd>
+            <dt>Discount (%)</dt>
+            <dd>
+              {{ record.discount_percent|default_if_none:"—" }}
+            </dd>
+            <dt>Grace days</dt>
+            <dd>
+              {{ record.grace_days|default_if_none:"—" }}
+            </dd>
+            <dt>Late fee (₹)</dt>
+            <dd>
+              {{ record.late_fee_inr|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'billing:payment_term_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

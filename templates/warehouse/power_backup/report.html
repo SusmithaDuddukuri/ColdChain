@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Power Backups report{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:power_backup_list' %}">Power Backups</a>
+  <span>/</span>
+  <span>Report</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Power Backups report</h1>
+    <p class="muted">{{ total }} record{{ total|pluralize }} in this selection</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'warehouse:power_backup_list' %}?{{ query }}">← Back to list</a>
+</header>
+<section class="card">
+  <h2>By status</h2>
+  {% for row in by_status %}
+    <div class="meter">
+      <a href="{% url 'warehouse:power_backup_list' %}?status={{ row.value }}">{{ row.label }}</a>
+      <span class="bar"><span style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.count }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<div class="report-grid">
+  <section class="card">
+    <h2>Rating kva</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ rating_kva_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ rating_kva_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ rating_kva_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ rating_kva_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ rating_kva_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Fuel hours</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ fuel_hours_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ fuel_hours_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ fuel_hours_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ fuel_hours_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ fuel_hours_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Auto start</h2>
+    <div class="donut" style="--value: {{ auto_start_percent }}">
+      <span>{{ auto_start_percent }}%</span>
+    </div>
+    <p class="muted">{{ auto_start_yes }} of {{ total }} marked yes</p>
+  </section>
+  <section class="card">
+    <h2>Last load (%)</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ last_load_percent_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ last_load_percent_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ last_load_percent_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ last_load_percent_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ last_load_percent_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Priority rank</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ priority_rank_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ priority_rank_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ priority_rank_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ priority_rank_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ priority_rank_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Review on</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ review_on_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ review_on_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ review_on_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

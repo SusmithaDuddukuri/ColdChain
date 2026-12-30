@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block theme %}theme-{{ theme }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'dashboard' %}">Dashboard</a><span>/</span><span>{{ title }}</span></nav>
+<section class="hero"><div><h1>{{ icon }} {{ title }}</h1><p>Choose a register to view or add records.</p></div></section>
+<div class="tiles">
+  {% for card in cards %}
+    <div class="tile">
+      <strong>{{ card.count }}</strong>
+      <span>{{ card.title }}</span>
+      <div>
+        <a class="btn btn-sm btn-ghost" href="{% url card.list_url %}">Open</a>
+        <a class="btn btn-sm btn-primary" href="{% url card.create_url %}">New</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

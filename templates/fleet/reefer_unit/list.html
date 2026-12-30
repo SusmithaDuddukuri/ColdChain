@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Reefer Units{% endblock %}
+{% block theme %}theme-fleet{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'fleet:index' %}">Fleet</a>
+  <span>/</span>
+  <span>Reefer Units</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Reefer Units</h1>
+    <p class="muted">{{ total }} reefer unit record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'fleet:reefer_unit_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:reefer_unit_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'fleet:reefer_unit_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'fleet:reefer_unit_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'fleet:reefer_unit_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:reefer_unit_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'fleet:reefer_unit_create' %}">＋ New reefer unit</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Min temp (°C) from</span>
+        <input class="input" type="number" step="any" name="min_temp_c_from" value="{{ request.GET.min_temp_c_from }}">
+      </label>
+      <label class="field">
+        <span>Min temp (°C) to</span>
+        <input class="input" type="number" step="any" name="min_temp_c_to" value="{{ request.GET.min_temp_c_to }}">
+      </label>
+      <label class="field">
+        <span>Max temp (°C) from</span>
+        <input class="input" type="number" step="any" name="max_temp_c_from" value="{{ request.GET.max_temp_c_from }}">
+      </label>
+      <label class="field">
+        <span>Max temp (°C) to</span>
+        <input class="input" type="number" step="any" name="max_temp_c_to" value="{{ request.GET.max_temp_c_to }}">
+      </label>
+      <label class="field">
+        <span>Engine hours from</span>
+        <input class="input" type="number" name="engine_hours_from" value="{{ request.GET.engine_hours_from }}">
+      </label>
+      <label class="field">
+        <span>Engine hours to</span>
+        <input class="input" type="number" name="engine_hours_to" value="{{ request.GET.engine_hours_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'fleet:reefer_unit_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'fleet:reefer_unit_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "min_temp_c" %}asc{% elif sort == "-min_temp_c" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "min_temp_c" %}-{% endif %}min_temp_c">Min temp (°C)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "max_temp_c" %}asc{% elif sort == "-max_temp_c" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "max_temp_c" %}-{% endif %}max_temp_c">Max temp (°C)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "engine_hours" %}asc{% elif sort == "-engine_hours" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "engine_hours" %}-{% endif %}engine_hours">Engine hours</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "refrigerant_gas" %}asc{% elif sort == "-refrigerant_gas" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "refrigerant_gas" %}-{% endif %}refrigerant_gas">Refrigerant gas</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Min temp (°C)">
+            {{ record.min_temp_c|default_if_none:"—" }}
+          </td>
+          <td data-label="Max temp (°C)">
+            {{ record.max_temp_c|default_if_none:"—" }}
+          </td>
+          <td data-label="Engine hours">
+            {{ record.engine_hours|default_if_none:"—" }}
+          </td>
+          <td data-label="Refrigerant gas">
+            {{ record.refrigerant_gas|default:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:reefer_unit_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:reefer_unit_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'fleet:reefer_unit_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No reefer units match. 
+            <a href="{% url 'fleet:reefer_unit_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

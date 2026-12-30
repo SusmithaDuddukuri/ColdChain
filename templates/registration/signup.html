@@ -1,0 +1,16 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Create account</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+    <label class="field">
+      <span>{{ field.label }}</span>{{ field }}
+      {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </label>
+  {% endfor %}
+  <button class="btn btn-primary block" type="submit" data-test="signup">Sign up</button>
+</form>
+<p>Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

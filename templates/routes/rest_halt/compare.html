@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare rest halts{% endblock %}
+{% block theme %}theme-routes{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'routes:index' %}">Routes</a>
+  <span>/</span>
+  <a href="{% url 'routes:rest_halt_list' %}">Rest Halts</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare rest halts</h1>
+  <a class="btn btn-ghost" href="{% url 'routes:rest_halt_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.halt_city != second.halt_city %}differs{% endif %}">
+        <th>Halt city</th>
+        <td>
+          {{ first.halt_city|default:"—" }}
+        </td>
+        <td>
+          {{ second.halt_city|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.parking_slots != second.parking_slots %}differs{% endif %}">
+        <th>Parking slots</th>
+        <td>
+          {{ first.parking_slots|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.parking_slots|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.plug_in_points != second.plug_in_points %}differs{% endif %}">
+        <th>Plug in points</th>
+        <td>
+          {{ first.plug_in_points|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.plug_in_points|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.guarded != second.guarded %}differs{% endif %}">
+        <th>Guarded</th>
+        <td>
+          {% if first.guarded %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.guarded %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

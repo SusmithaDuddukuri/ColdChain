@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Ripening Chambers report{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <a href="{% url 'food:ripening_chamber_list' %}">Ripening Chambers</a>
+  <span>/</span>
+  <span>Report</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Ripening Chambers report</h1>
+    <p class="muted">{{ total }} record{{ total|pluralize }} in this selection</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'food:ripening_chamber_list' %}?{{ query }}">← Back to list</a>
+</header>
+<section class="card">
+  <h2>By status</h2>
+  {% for row in by_status %}
+    <div class="meter">
+      <a href="{% url 'food:ripening_chamber_list' %}?status={{ row.value }}">{{ row.label }}</a>
+      <span class="bar"><span style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.count }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<div class="report-grid">
+  <section class="card">
+    <h2>Ethylene ppm</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ ethylene_ppm_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ ethylene_ppm_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ ethylene_ppm_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ ethylene_ppm_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ ethylene_ppm_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Humidity (%)</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ humidity_percent_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ humidity_percent_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ humidity_percent_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ humidity_percent_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ humidity_percent_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Target temp (°C)</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ target_temp_c_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ target_temp_c_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ target_temp_c_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ target_temp_c_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ target_temp_c_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Crate capacity</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ crate_capacity_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ crate_capacity_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ crate_capacity_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ crate_capacity_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ crate_capacity_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Priority rank</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ priority_rank_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ priority_rank_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ priority_rank_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ priority_rank_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ priority_rank_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Review on</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ review_on_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ review_on_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ review_on_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

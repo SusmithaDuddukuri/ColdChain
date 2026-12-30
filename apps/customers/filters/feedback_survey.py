@@ -1,0 +1,78 @@
+from django.db.models import Q
+
+from core.utils import parse_day, parse_number, parse_whole
+from ..models import FeedbackSurvey
+
+SORT_FIELDS = {
+    "code": "code",
+    "name": "name",
+    "status": "status",
+    "created": "created_at",
+    "rating_stars": "rating_stars",
+    "recommend_score": "recommend_score",
+    "comment_text": "comment_text",
+    "follow_up": "follow_up",
+    "owner_name": "owner_name",
+    "priority_rank": "priority_rank",
+    "review_on": "review_on",
+    "reference_url": "reference_url",
+}
+
+SEARCH_FIELDS = [
+    "code",
+    "name",
+    "comment_text",
+    "owner_name",
+    "reference_url",
+    "notes",
+]
+
+
+def filtered_queryset(params):
+    """Apply search, filters and sorting from the query string."""
+    queryset = FeedbackSurvey.objects.select_related("parent")
+    term = params.get("q", "").strip()
+    if term:
+        condition = Q()
+        for field in SEARCH_FIELDS:
+            condition |= Q(**{f"{field}__icontains": term})
+        queryset = queryset.filter(condition)
+    status = params.get("status", "")
+    if status in FeedbackSurvey.Status.values:
+        queryset = queryset.filter(status=status)
+    parent = params.get("parent", "")
+    if parent.isdigit():
+        queryset = queryset.filter(parent_id=int(parent))
+    follow_up = params.get("follow_up", "")
+    if follow_up in ("yes", "no"):
+        queryset = queryset.filter(follow_up=follow_up == "yes")
+    rating_stars_from = parse_whole(params.get("rating_stars_from", ""))
+    if rating_stars_from is not None:
+        queryset = queryset.filter(rating_stars__gte=rating_stars_from)
+    rating_stars_to = parse_whole(params.get("rating_stars_to", ""))
+    if rating_stars_to is not None:
+        queryset = queryset.filter(rating_stars__lte=rating_stars_to)
+    recommend_score_from = parse_whole(params.get("recommend_score_from", ""))
+    if recommend_score_from is not None:
+        queryset = queryset.filter(recommend_score__gte=recommend_score_from)
+    recommend_score_to = parse_whole(params.get("recommend_score_to", ""))
+    if recommend_score_to is not None:
+        queryset = queryset.filter(recommend_score__lte=recommend_score_to)
+    priority_rank_from = parse_whole(params.get("priority_rank_from", ""))
+    if priority_rank_from is not None:
+        queryset = queryset.filter(priority_rank__gte=priority_rank_from)
+    priority_rank_to = parse_whole(params.get("priority_rank_to", ""))
+    if priority_rank_to is not None:
+        queryset = queryset.filter(priority_rank__lte=priority_rank_to)
+    review_on_from = parse_day(params.get("review_on_from", ""))
+    if review_on_from is not None:
+        queryset = queryset.filter(review_on__gte=review_on_from)
+    review_on_to = parse_day(params.get("review_on_to", ""))
+    if review_on_to is not None:
+        queryset = queryset.filter(review_on__lte=review_on_to)
+    sort = params.get("sort", "")
+    descending = sort.startswith("-")
+    column = SORT_FIELDS.get(sort.lstrip("-"))
+    if column:
+        queryset = queryset.order_by(f"-{column}" if descending else column, "-id")
+    return queryset

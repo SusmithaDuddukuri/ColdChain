@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Access Cards board{% endblock %}
+{% block theme %}theme-security{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'security:index' %}">Security</a>
+  <span>/</span>
+  <a href="{% url 'security:access_card_list' %}">Access Cards</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Access Cards board</h1>
+  <a class="btn btn-ghost" href="{% url 'security:access_card_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Card number</dt>
+            <dd>
+              {{ record.card_number|default:"—" }}
+            </dd>
+            <dt>Holder name</dt>
+            <dd>
+              {{ record.holder_name|default:"—" }}
+            </dd>
+            <dt>Access level</dt>
+            <dd>
+              {{ record.access_level|default_if_none:"—" }}
+            </dd>
+            <dt>Expiry date</dt>
+            <dd>
+              {{ record.expiry_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'security:access_card_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

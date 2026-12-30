@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><h1>About FrostLine</h1><p>One place to run a temperature-controlled supply chain.</p></div>
+  <div class="snow" aria-hidden="true">❄</div>
+</section>
+<section class="card">
+  <h2>Why it matters</h2>
+  <p>Vaccines, medicines, dairy, seafood and fresh produce can spoil when they get too warm or too cold.
+     FrostLine keeps the vehicles, cold rooms, shipments, temperature readings and alerts together, so teams can act early.</p>
+</section>
+<div class="tiles">
+  <div class="tile"><strong>🌡️</strong><span>Record temperature readings and excursions</span></div>
+  <div class="tile"><strong>🚚</strong><span>Manage fleet, routes and shipments</span></div>
+  <div class="tile"><strong>🛡️</strong><span>Keep audits, licences and history</span></div>
+  <div class="tile"><strong>📊</strong><span>Reports, status boards and CSV export</span></div>
+</div>
+<section class="card">
+  <h2>What is inside: {{ modules|length }} modules, {{ type_total }} record types</h2>
+  <p>{% for module in modules %}<span class="chip">{{ module.icon }} {{ module.title }}</span> {% endfor %}</p>
+</section>
+<section class="card">
+  <h2>Built with</h2>
+  <p>Python, Django, SQLite, HTML, CSS and JavaScript.</p>
+</section>
+{% endblock %}

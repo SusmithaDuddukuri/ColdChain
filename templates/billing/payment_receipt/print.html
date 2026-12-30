@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Payment Receipts report{% endblock %}
+{% block content %}
+<h1>Payment Receipts</h1>
+<p><a href="{% url 'billing:payment_receipt_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Invoice ref</th>
+        <td>
+          {{ record.invoice_ref|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Amount (₹)</th>
+        <td>
+          {{ record.amount_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Payment mode</th>
+        <td>
+          {{ record.payment_mode|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Cleared</th>
+        <td>
+          {% if record.cleared %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

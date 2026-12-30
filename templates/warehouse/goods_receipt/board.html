@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Goods Receipts board{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:goods_receipt_list' %}">Goods Receipts</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Goods Receipts board</h1>
+  <a class="btn btn-ghost" href="{% url 'warehouse:goods_receipt_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Supplier ref</dt>
+            <dd>
+              {{ record.supplier_ref|default:"—" }}
+            </dd>
+            <dt>Pallet count</dt>
+            <dd>
+              {{ record.pallet_count|default_if_none:"—" }}
+            </dd>
+            <dt>Received temp (°C)</dt>
+            <dd>
+              {{ record.received_temp_c|default_if_none:"—" }}
+            </dd>
+            <dt>Damaged count</dt>
+            <dd>
+              {{ record.damaged_count|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'warehouse:goods_receipt_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

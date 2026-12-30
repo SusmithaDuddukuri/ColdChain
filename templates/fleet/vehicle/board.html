@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Vehicles board{% endblock %}
+{% block theme %}theme-fleet{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'fleet:index' %}">Fleet</a>
+  <span>/</span>
+  <a href="{% url 'fleet:vehicle_list' %}">Vehicles</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Vehicles board</h1>
+  <a class="btn btn-ghost" href="{% url 'fleet:vehicle_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Plate number</dt>
+            <dd>
+              {{ record.plate_number|default:"—" }}
+            </dd>
+            <dt>Vehicle class</dt>
+            <dd>
+              {{ record.vehicle_class|default:"—" }}
+            </dd>
+            <dt>Payload (kg)</dt>
+            <dd>
+              {{ record.payload_kg|default_if_none:"—" }}
+            </dd>
+            <dt>Fuel type</dt>
+            <dd>
+              {{ record.fuel_type|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'fleet:vehicle_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

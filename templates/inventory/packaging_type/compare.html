@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare packaging types{% endblock %}
+{% block theme %}theme-inventory{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'inventory:index' %}">Inventory</a>
+  <span>/</span>
+  <a href="{% url 'inventory:packaging_type_list' %}">Packaging Types</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare packaging types</h1>
+  <a class="btn btn-ghost" href="{% url 'inventory:packaging_type_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.material_name != second.material_name %}differs{% endif %}">
+        <th>Material name</th>
+        <td>
+          {{ first.material_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.material_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.volume_litres != second.volume_litres %}differs{% endif %}">
+        <th>Volume litres</th>
+        <td>
+          {{ first.volume_litres|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.volume_litres|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.hold_hours != second.hold_hours %}differs{% endif %}">
+        <th>Hold hours</th>
+        <td>
+          {{ first.hold_hours|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.hold_hours|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reusable != second.reusable %}differs{% endif %}">
+        <th>Reusable</th>
+        <td>
+          {% if first.reusable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.reusable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

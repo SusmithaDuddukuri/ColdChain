@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{% if record %}Edit {{ record.code }}{% else %}New attachment{% endif %}{% endblock %}
+{% block theme %}theme-documents{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'documents:index' %}">Documents</a>
+  <span>/</span>
+  <a href="{% url 'documents:attachment_list' %}">Attachments</a>
+  <span>/</span>
+  <span>{% if record %}Edit {{ record.code }}{% else %}New{% endif %}</span>
+</nav>
+<header class="page-head">
+  <h1>{% if record %}Edit {{ record.code }}{% else %}New attachment{% endif %}</h1>
+</header>
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <fieldset>
+    <legend>Identification</legend>
+    <div class="grid">
+    <div class="field {% if form.code.errors %}has-error{% endif %}">
+      <label for="{{ form.code.id_for_label }}">
+        Code <em class="req">*</em>
+      </label>
+      {{ form.code }}
+      {% for error in form.code.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.name.errors %}has-error{% endif %}">
+      <label for="{{ form.name.id_for_label }}">
+        Name <em class="req">*</em>
+      </label>
+      {{ form.name }}
+      {% for error in form.name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.status.errors %}has-error{% endif %}">
+      <label for="{{ form.status.id_for_label }}">
+        Status <em class="req">*</em>
+      </label>
+      {{ form.status }}
+      {% for error in form.status.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.parent.errors %}has-error{% endif %}">
+      <label for="{{ form.parent.id_for_label }}">
+        Document Folder
+      </label>
+      {{ form.parent }}
+      {% for error in form.parent.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Attachment details</legend>
+    <div class="grid">
+    <div class="field {% if form.file_name.errors %}has-error{% endif %}">
+      <label for="{{ form.file_name.id_for_label }}">
+        File name
+      </label>
+      {{ form.file_name }}
+      {% for error in form.file_name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.size_kb.errors %}has-error{% endif %}">
+      <label for="{{ form.size_kb.id_for_label }}">
+        Size kb
+      </label>
+      {{ form.size_kb }}
+      {% for error in form.size_kb.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.mime_type.errors %}has-error{% endif %}">
+      <label for="{{ form.mime_type.id_for_label }}">
+        Mime type
+      </label>
+      {{ form.mime_type }}
+      {% for error in form.mime_type.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field check {% if form.virus_scanned.errors %}has-error{% endif %}">
+      <label for="{{ form.virus_scanned.id_for_label }}">
+        Virus scanned
+      </label>
+      {{ form.virus_scanned }}
+      {% for error in form.virus_scanned.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Ownership and notes</legend>
+    <div class="grid">
+    <div class="field {% if form.owner_name.errors %}has-error{% endif %}">
+      <label for="{{ form.owner_name.id_for_label }}">
+        Owner name
+      </label>
+      {{ form.owner_name }}
+      {% for error in form.owner_name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.priority_rank.errors %}has-error{% endif %}">
+      <label for="{{ form.priority_rank.id_for_label }}">
+        Priority rank
+      </label>
+      {{ form.priority_rank }}
+      {% for error in form.priority_rank.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.review_on.errors %}has-error{% endif %}">
+      <label for="{{ form.review_on.id_for_label }}">
+        Review on
+      </label>
+      {{ form.review_on }}
+      {% for error in form.review_on.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.reference_url.errors %}has-error{% endif %}">
+      <label for="{{ form.reference_url.id_for_label }}">
+        Reference url
+      </label>
+      {{ form.reference_url }}
+      {% for error in form.reference_url.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field wide {% if form.notes.errors %}has-error{% endif %}">
+      <label for="{{ form.notes.id_for_label }}">
+        Notes
+      </label>
+      {{ form.notes }}
+      {% for error in form.notes.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <div class="actions form-actions">
+    <button type="submit" class="btn btn-primary" data-test="save">{% if record %}Save changes{% else %}Create{% endif %}</button>
+    <a class="btn btn-ghost" href="{% if record %}{% url 'documents:attachment_detail' record.pk %}{% else %}{% url 'documents:attachment_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

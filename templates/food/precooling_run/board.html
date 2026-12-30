@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Precooling Runs board{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <a href="{% url 'food:precooling_run_list' %}">Precooling Runs</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Precooling Runs board</h1>
+  <a class="btn btn-ghost" href="{% url 'food:precooling_run_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Entry temp (°C)</dt>
+            <dd>
+              {{ record.entry_temp_c|default_if_none:"—" }}
+            </dd>
+            <dt>Exit temp (°C)</dt>
+            <dd>
+              {{ record.exit_temp_c|default_if_none:"—" }}
+            </dd>
+            <dt>Duration (minutes)</dt>
+            <dd>
+              {{ record.duration_minutes|default_if_none:"—" }}
+            </dd>
+            <dt>Method name</dt>
+            <dd>
+              {{ record.method_name|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'food:precooling_run_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

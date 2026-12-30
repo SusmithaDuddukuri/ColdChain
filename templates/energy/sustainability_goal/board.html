@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Sustainability Goals board{% endblock %}
+{% block theme %}theme-energy{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'energy:index' %}">Energy &amp; Sustainability</a>
+  <span>/</span>
+  <a href="{% url 'energy:sustainability_goal_list' %}">Sustainability Goals</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Sustainability Goals board</h1>
+  <a class="btn btn-ghost" href="{% url 'energy:sustainability_goal_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Target (%)</dt>
+            <dd>
+              {{ record.target_percent|default_if_none:"—" }}
+            </dd>
+            <dt>Achieved (%)</dt>
+            <dd>
+              {{ record.achieved_percent|default_if_none:"—" }}
+            </dd>
+            <dt>Target date</dt>
+            <dd>
+              {{ record.target_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Sponsor name</dt>
+            <dd>
+              {{ record.sponsor_name|default:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'energy:sustainability_goal_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

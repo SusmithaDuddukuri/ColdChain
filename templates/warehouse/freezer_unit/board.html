@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Freezer Units board{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:freezer_unit_list' %}">Freezer Units</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Freezer Units board</h1>
+  <a class="btn btn-ghost" href="{% url 'warehouse:freezer_unit_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Min temp (°C)</dt>
+            <dd>
+              {{ record.min_temp_c|default_if_none:"—" }}
+            </dd>
+            <dt>Compressor (kW)</dt>
+            <dd>
+              {{ record.compressor_kw|default_if_none:"—" }}
+            </dd>
+            <dt>Defrost hours</dt>
+            <dd>
+              {{ record.defrost_hours|default_if_none:"—" }}
+            </dd>
+            <dt>Alarm enabled</dt>
+            <dd>
+              {% if record.alarm_enabled %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'warehouse:freezer_unit_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Export Jobs report{% endblock %}
+{% block content %}
+<h1>Export Jobs</h1>
+<p><a href="{% url 'analytics:export_job_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>File format</th>
+        <td>
+          {{ record.file_format|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Row count</th>
+        <td>
+          {{ record.row_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Requested by</th>
+        <td>
+          {{ record.requested_by|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Completed</th>
+        <td>
+          {% if record.completed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

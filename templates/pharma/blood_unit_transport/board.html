@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Blood Unit Transports board{% endblock %}
+{% block theme %}theme-pharma{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'pharma:index' %}">Pharma &amp; Vaccines</a>
+  <span>/</span>
+  <a href="{% url 'pharma:blood_unit_transport_list' %}">Blood Unit Transports</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Blood Unit Transports board</h1>
+  <a class="btn btn-ghost" href="{% url 'pharma:blood_unit_transport_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Blood group</dt>
+            <dd>
+              {{ record.blood_group|default:"—" }}
+            </dd>
+            <dt>Unit count</dt>
+            <dd>
+              {{ record.unit_count|default_if_none:"—" }}
+            </dd>
+            <dt>Collected date</dt>
+            <dd>
+              {{ record.collected_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Crossmatched</dt>
+            <dd>
+              {% if record.crossmatched %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'pharma:blood_unit_transport_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

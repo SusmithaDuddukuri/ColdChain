@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Good to see you, {{ user.first_name|default:user.username }}</h1>
+    <p>Keep vaccines, medicines and food at the right temperature from origin to delivery.</p>
+  </div>
+  <div class="snow" aria-hidden="true">❄</div>
+</section>
+<div class="stats">
+  <a class="stat" href="#modules"><strong>{{ modules|length }}</strong><span>Modules</span></a>
+  <a class="stat" href="#modules"><strong>{{ type_total }}</strong><span>Record types</span></a>
+  <a class="stat" href="#modules"><strong>{{ record_total }}</strong><span>Records</span></a>
+  <a class="stat warn" href="#attention"><strong>{{ alert_total }}</strong><span>Open alerts</span></a>
+</div>
+<h2 id="modules">Modules</h2>
+<div class="module-grid">
+  {% for module in modules %}
+    <a class="module-card theme-{{ module.slug }}" href="{{ module.url }}">
+      <span class="module-icon">{{ module.icon }}</span>
+      <h3>{{ module.title }}</h3>
+      <p>{{ module.total }} records · {{ module.entities|length }} types</p>
+      <span class="bar"><span style="width: {{ module.share }}%"></span></span>
+    </a>
+  {% endfor %}
+</div>
+<section class="card" id="attention">
+  <h2>Needs attention</h2>
+  <ul class="list">
+    {% for alert in alerts %}
+      <li class="alert-row">
+        <div><strong>{{ alert.record }}</strong><br><span class="muted">{{ alert.type|capfirst }} · status open</span></div>
+        <a class="btn btn-sm btn-primary" data-test="open-alert" href="{{ alert.record.get_absolute_url }}">Open →</a>
+      </li>
+    {% empty %}
+      <li>No open alerts. 🎉</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

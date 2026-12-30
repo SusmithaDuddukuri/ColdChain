@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Food Producers board{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <a href="{% url 'food:food_producer_list' %}">Food Producers</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Food Producers board</h1>
+  <a class="btn btn-ghost" href="{% url 'food:food_producer_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Fssai number</dt>
+            <dd>
+              {{ record.fssai_number|default:"—" }}
+            </dd>
+            <dt>City</dt>
+            <dd>
+              {{ record.city|default:"—" }}
+            </dd>
+            <dt>Produce type</dt>
+            <dd>
+              {{ record.produce_type|default:"—" }}
+            </dd>
+            <dt>Organic certified</dt>
+            <dd>
+              {% if record.organic_certified %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'food:food_producer_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

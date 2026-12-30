@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Spare Parts board{% endblock %}
+{% block theme %}theme-maintenance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:index' %}">Maintenance</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:spare_part_list' %}">Spare Parts</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Spare Parts board</h1>
+  <a class="btn btn-ghost" href="{% url 'maintenance:spare_part_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Part number</dt>
+            <dd>
+              {{ record.part_number|default:"—" }}
+            </dd>
+            <dt>Unit cost (₹)</dt>
+            <dd>
+              {{ record.unit_cost_inr|default_if_none:"—" }}
+            </dd>
+            <dt>Stock qty</dt>
+            <dd>
+              {{ record.stock_qty|default_if_none:"—" }}
+            </dd>
+            <dt>Critical</dt>
+            <dd>
+              {% if record.critical %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'maintenance:spare_part_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

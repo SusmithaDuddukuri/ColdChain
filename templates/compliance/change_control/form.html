@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{% if record %}Edit {{ record.code }}{% else %}New change control{% endif %}{% endblock %}
+{% block theme %}theme-compliance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'compliance:index' %}">Compliance</a>
+  <span>/</span>
+  <a href="{% url 'compliance:change_control_list' %}">Change Controls</a>
+  <span>/</span>
+  <span>{% if record %}Edit {{ record.code }}{% else %}New{% endif %}</span>
+</nav>
+<header class="page-head">
+  <h1>{% if record %}Edit {{ record.code }}{% else %}New change control{% endif %}</h1>
+</header>
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <fieldset>
+    <legend>Identification</legend>
+    <div class="grid">
+    <div class="field {% if form.code.errors %}has-error{% endif %}">
+      <label for="{{ form.code.id_for_label }}">
+        Code <em class="req">*</em>
+      </label>
+      {{ form.code }}
+      {% for error in form.code.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.name.errors %}has-error{% endif %}">
+      <label for="{{ form.name.id_for_label }}">
+        Name <em class="req">*</em>
+      </label>
+      {{ form.name }}
+      {% for error in form.name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.status.errors %}has-error{% endif %}">
+      <label for="{{ form.status.id_for_label }}">
+        Status <em class="req">*</em>
+      </label>
+      {{ form.status }}
+      {% for error in form.status.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.parent.errors %}has-error{% endif %}">
+      <label for="{{ form.parent.id_for_label }}">
+        Regulatory Standard
+      </label>
+      {{ form.parent }}
+      {% for error in form.parent.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Change Control details</legend>
+    <div class="grid">
+    <div class="field {% if form.change_summary.errors %}has-error{% endif %}">
+      <label for="{{ form.change_summary.id_for_label }}">
+        Change summary
+      </label>
+      {{ form.change_summary }}
+      {% for error in form.change_summary.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.risk_level.errors %}has-error{% endif %}">
+      <label for="{{ form.risk_level.id_for_label }}">
+        Risk level
+      </label>
+      {{ form.risk_level }}
+      {% for error in form.risk_level.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.requested_by.errors %}has-error{% endif %}">
+      <label for="{{ form.requested_by.id_for_label }}">
+        Requested by
+      </label>
+      {{ form.requested_by }}
+      {% for error in form.requested_by.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field check {% if form.approved.errors %}has-error{% endif %}">
+      <label for="{{ form.approved.id_for_label }}">
+        Approved
+      </label>
+      {{ form.approved }}
+      {% for error in form.approved.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Ownership and notes</legend>
+    <div class="grid">
+    <div class="field {% if form.owner_name.errors %}has-error{% endif %}">
+      <label for="{{ form.owner_name.id_for_label }}">
+        Owner name
+      </label>
+      {{ form.owner_name }}
+      {% for error in form.owner_name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.priority_rank.errors %}has-error{% endif %}">
+      <label for="{{ form.priority_rank.id_for_label }}">
+        Priority rank
+      </label>
+      {{ form.priority_rank }}
+      {% for error in form.priority_rank.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.review_on.errors %}has-error{% endif %}">
+      <label for="{{ form.review_on.id_for_label }}">
+        Review on
+      </label>
+      {{ form.review_on }}
+      {% for error in form.review_on.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.reference_url.errors %}has-error{% endif %}">
+      <label for="{{ form.reference_url.id_for_label }}">
+        Reference url
+      </label>
+      {{ form.reference_url }}
+      {% for error in form.reference_url.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field wide {% if form.notes.errors %}has-error{% endif %}">
+      <label for="{{ form.notes.id_for_label }}">
+        Notes
+      </label>
+      {{ form.notes }}
+      {% for error in form.notes.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <div class="actions form-actions">
+    <button type="submit" class="btn btn-primary" data-test="save">{% if record %}Save changes{% else %}Create{% endif %}</button>
+    <a class="btn btn-ghost" href="{% if record %}{% url 'compliance:change_control_detail' record.pk %}{% else %}{% url 'compliance:change_control_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

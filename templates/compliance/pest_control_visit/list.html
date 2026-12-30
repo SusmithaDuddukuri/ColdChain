@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Pest Control Visits{% endblock %}
+{% block theme %}theme-compliance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'compliance:index' %}">Compliance</a>
+  <span>/</span>
+  <span>Pest Control Visits</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Pest Control Visits</h1>
+    <p class="muted">{{ total }} pest control visit record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'compliance:pest_control_visit_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'compliance:pest_control_visit_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'compliance:pest_control_visit_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'compliance:pest_control_visit_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'compliance:pest_control_visit_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'compliance:pest_control_visit_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'compliance:pest_control_visit_create' %}">＋ New pest control visit</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Activity found</span>
+    <select class="input" name="activity_found">
+      <option value="">Any</option>
+      <option value="yes" {% if request.GET.activity_found == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if request.GET.activity_found == "no" %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Trap count from</span>
+        <input class="input" type="number" name="trap_count_from" value="{{ request.GET.trap_count_from }}">
+      </label>
+      <label class="field">
+        <span>Trap count to</span>
+        <input class="input" type="number" name="trap_count_to" value="{{ request.GET.trap_count_to }}">
+      </label>
+      <label class="field">
+        <span>Next visit date from</span>
+        <input class="input" type="date" name="next_visit_date_from" value="{{ request.GET.next_visit_date_from }}">
+      </label>
+      <label class="field">
+        <span>Next visit date to</span>
+        <input class="input" type="date" name="next_visit_date_to" value="{{ request.GET.next_visit_date_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'compliance:pest_control_visit_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'compliance:pest_control_visit_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "agency_name" %}asc{% elif sort == "-agency_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "agency_name" %}-{% endif %}agency_name">Agency name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "trap_count" %}asc{% elif sort == "-trap_count" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "trap_count" %}-{% endif %}trap_count">Trap count</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "activity_found" %}asc{% elif sort == "-activity_found" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "activity_found" %}-{% endif %}activity_found">Activity found</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "next_visit_date" %}asc{% elif sort == "-next_visit_date" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "next_visit_date" %}-{% endif %}next_visit_date">Next visit date</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Agency name">
+            {{ record.agency_name|default:"—" }}
+          </td>
+          <td data-label="Trap count">
+            {{ record.trap_count|default_if_none:"—" }}
+          </td>
+          <td data-label="Activity found">
+            {% if record.activity_found %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+          </td>
+          <td data-label="Next visit date">
+            {{ record.next_visit_date|date:"d M Y"|default:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'compliance:pest_control_visit_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'compliance:pest_control_visit_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'compliance:pest_control_visit_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No pest control visits match. 
+            <a href="{% url 'compliance:pest_control_visit_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

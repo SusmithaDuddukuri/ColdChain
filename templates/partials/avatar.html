@@ -1,0 +1,5 @@
+{% if nav_profile.photo %}
+  <img class="avatar" src="{% url 'avatar' %}?v={{ nav_profile.photo.name|urlencode }}" alt="">
+{% else %}
+  <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+{% endif %}

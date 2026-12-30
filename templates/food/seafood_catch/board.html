@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Seafood Catches board{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <a href="{% url 'food:seafood_catch_list' %}">Seafood Catches</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Seafood Catches board</h1>
+  <a class="btn btn-ghost" href="{% url 'food:seafood_catch_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Species name</dt>
+            <dd>
+              {{ record.species_name|default:"—" }}
+            </dd>
+            <dt>Weight (kg)</dt>
+            <dd>
+              {{ record.weight_kg|default_if_none:"—" }}
+            </dd>
+            <dt>Vessel name</dt>
+            <dd>
+              {{ record.vessel_name|default:"—" }}
+            </dd>
+            <dt>Ice ratio</dt>
+            <dd>
+              {{ record.ice_ratio|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'food:seafood_catch_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

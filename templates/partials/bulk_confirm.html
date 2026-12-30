@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Confirm delete{% endblock %}
+{% block content %}
+<section class="card confirm">
+  <h1>Delete {{ records|length }} record{{ records|length|pluralize }}?</h1>
+  <ul class="list">{% for record in records %}<li>{{ record }}</li>{% endfor %}</ul>
+  <form method="post" action="{{ action_url }}" class="actions">
+    {% csrf_token %}
+    {% for record in records %}<input type="hidden" name="ids" value="{{ record.pk }}">{% endfor %}
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="confirmed" value="yes">
+    <button class="btn btn-danger" type="submit" data-test="confirm">Yes, delete</button>
+    <a class="btn btn-ghost" href="{{ list_url }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

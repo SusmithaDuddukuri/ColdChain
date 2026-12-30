@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Water Usages report{% endblock %}
+{% block theme %}theme-energy{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'energy:index' %}">Energy &amp; Sustainability</a>
+  <span>/</span>
+  <a href="{% url 'energy:water_usage_list' %}">Water Usages</a>
+  <span>/</span>
+  <span>Report</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Water Usages report</h1>
+    <p class="muted">{{ total }} record{{ total|pluralize }} in this selection</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'energy:water_usage_list' %}?{{ query }}">← Back to list</a>
+</header>
+<section class="card">
+  <h2>By status</h2>
+  {% for row in by_status %}
+    <div class="meter">
+      <a href="{% url 'energy:water_usage_list' %}?status={{ row.value }}">{{ row.label }}</a>
+      <span class="bar"><span style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.count }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<div class="report-grid">
+  <section class="card">
+    <h2>Litres used</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ litres_used_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ litres_used_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ litres_used_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ litres_used_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ litres_used_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Recycled litres</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ recycled_litres_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ recycled_litres_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ recycled_litres_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ recycled_litres_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ recycled_litres_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Leak suspected</h2>
+    <div class="donut" style="--value: {{ leak_suspected_percent }}">
+      <span>{{ leak_suspected_percent }}%</span>
+    </div>
+    <p class="muted">{{ leak_suspected_yes }} of {{ total }} marked yes</p>
+  </section>
+  <section class="card">
+    <h2>Priority rank</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ priority_rank_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ priority_rank_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ priority_rank_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ priority_rank_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ priority_rank_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Review on</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ review_on_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ review_on_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ review_on_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

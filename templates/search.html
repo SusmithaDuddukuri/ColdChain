@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>Search results</h1>
+<p class="muted">{{ results|length }} match{{ results|length|pluralize:"es" }} for “{{ term }}”</p>
+<section class="card">
+  <ul class="list">
+    {% for item in results %}
+      <li><a href="{{ item.record.get_absolute_url }}">{{ item.record }}</a><span class="muted">{{ item.module }} › {{ item.type }}</span></li>
+    {% empty %}
+      <li>Nothing found. Type at least 2 characters.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Route Risks board{% endblock %}
+{% block theme %}theme-routes{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'routes:index' %}">Routes</a>
+  <span>/</span>
+  <a href="{% url 'routes:route_risk_list' %}">Route Risks</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Route Risks board</h1>
+  <a class="btn btn-ghost" href="{% url 'routes:route_risk_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Risk score</dt>
+            <dd>
+              {{ record.risk_score|default_if_none:"—" }}
+            </dd>
+            <dt>Hazard type</dt>
+            <dd>
+              {{ record.hazard_type|default:"—" }}
+            </dd>
+            <dt>Mitigation text</dt>
+            <dd>
+              {{ record.mitigation_text|default:"—" }}
+            </dd>
+            <dt>Monsoon prone</dt>
+            <dd>
+              {% if record.monsoon_prone %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'routes:route_risk_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

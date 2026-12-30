@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Sensor Readings board{% endblock %}
+{% block theme %}theme-monitoring{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'monitoring:index' %}">Temperature Monitoring</a>
+  <span>/</span>
+  <a href="{% url 'monitoring:sensor_reading_list' %}">Sensor Readings</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Sensor Readings board</h1>
+  <a class="btn btn-ghost" href="{% url 'monitoring:sensor_reading_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Temperature (°C)</dt>
+            <dd>
+              {{ record.temperature_c|default_if_none:"—" }}
+            </dd>
+            <dt>Humidity (%)</dt>
+            <dd>
+              {{ record.humidity_percent|default_if_none:"—" }}
+            </dd>
+            <dt>Battery (%)</dt>
+            <dd>
+              {{ record.battery_percent|default_if_none:"—" }}
+            </dd>
+            <dt>Within range</dt>
+            <dd>
+              {% if record.within_range %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'monitoring:sensor_reading_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

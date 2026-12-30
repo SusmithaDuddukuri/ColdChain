@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Archive Boxes report{% endblock %}
+{% block theme %}theme-documents{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'documents:index' %}">Documents</a>
+  <span>/</span>
+  <a href="{% url 'documents:archive_box_list' %}">Archive Boxes</a>
+  <span>/</span>
+  <span>Report</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Archive Boxes report</h1>
+    <p class="muted">{{ total }} record{{ total|pluralize }} in this selection</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'documents:archive_box_list' %}?{{ query }}">← Back to list</a>
+</header>
+<section class="card">
+  <h2>By status</h2>
+  {% for row in by_status %}
+    <div class="meter">
+      <a href="{% url 'documents:archive_box_list' %}?status={{ row.value }}">{{ row.label }}</a>
+      <span class="bar"><span style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.count }}</strong>
+    </div>
+  {% endfor %}
+</section>
+<div class="report-grid">
+  <section class="card">
+    <h2>File count</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ file_count_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ file_count_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ file_count_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ file_count_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ file_count_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Destroy after</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ destroy_after_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ destroy_after_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ destroy_after_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Priority rank</h2>
+    <dl class="kv">
+      <dt>Records with a value</dt>
+      <dd>{{ priority_rank_stats.filled|default_if_none:"—" }}</dd>
+      <dt>Total</dt>
+      <dd>{{ priority_rank_stats.total|default_if_none:"—" }}</dd>
+      <dt>Average</dt>
+      <dd>{{ priority_rank_stats.average|floatformat:2|default_if_none:"—" }}</dd>
+      <dt>Lowest</dt>
+      <dd>{{ priority_rank_stats.lowest|default_if_none:"—" }}</dd>
+      <dt>Highest</dt>
+      <dd>{{ priority_rank_stats.highest|default_if_none:"—" }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Review on</h2>
+    <dl class="kv">
+      <dt>Records with a date</dt>
+      <dd>{{ review_on_stats.filled }}</dd>
+      <dt>Earliest</dt>
+      <dd>{{ review_on_stats.earliest|date:"d M Y"|default:"—" }}</dd>
+      <dt>Latest</dt>
+      <dd>{{ review_on_stats.latest|date:"d M Y"|default:"—" }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

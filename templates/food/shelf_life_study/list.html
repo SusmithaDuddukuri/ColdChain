@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Shelf Life Studies{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <span>Shelf Life Studies</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Shelf Life Studies</h1>
+    <p class="muted">{{ total }} shelf life study record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'food:shelf_life_study_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'food:shelf_life_study_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'food:shelf_life_study_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'food:shelf_life_study_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'food:shelf_life_study_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'food:shelf_life_study_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'food:shelf_life_study_create' %}">＋ New shelf life study</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Passed</span>
+    <select class="input" name="passed">
+      <option value="">Any</option>
+      <option value="yes" {% if request.GET.passed == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if request.GET.passed == "no" %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Study days from</span>
+        <input class="input" type="number" name="study_days_from" value="{{ request.GET.study_days_from }}">
+      </label>
+      <label class="field">
+        <span>Study days to</span>
+        <input class="input" type="number" name="study_days_to" value="{{ request.GET.study_days_to }}">
+      </label>
+      <label class="field">
+        <span>Storage temp (°C) from</span>
+        <input class="input" type="number" step="any" name="storage_temp_c_from" value="{{ request.GET.storage_temp_c_from }}">
+      </label>
+      <label class="field">
+        <span>Storage temp (°C) to</span>
+        <input class="input" type="number" step="any" name="storage_temp_c_to" value="{{ request.GET.storage_temp_c_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'food:shelf_life_study_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'food:shelf_life_study_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "product_ref" %}asc{% elif sort == "-product_ref" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "product_ref" %}-{% endif %}product_ref">Product ref</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "study_days" %}asc{% elif sort == "-study_days" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "study_days" %}-{% endif %}study_days">Study days</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "storage_temp_c" %}asc{% elif sort == "-storage_temp_c" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "storage_temp_c" %}-{% endif %}storage_temp_c">Storage temp (°C)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "passed" %}asc{% elif sort == "-passed" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "passed" %}-{% endif %}passed">Passed</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Product ref">
+            {{ record.product_ref|default:"—" }}
+          </td>
+          <td data-label="Study days">
+            {{ record.study_days|default_if_none:"—" }}
+          </td>
+          <td data-label="Storage temp (°C)">
+            {{ record.storage_temp_c|default_if_none:"—" }}
+          </td>
+          <td data-label="Passed">
+            {% if record.passed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'food:shelf_life_study_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'food:shelf_life_study_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'food:shelf_life_study_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No shelf life studies match. 
+            <a href="{% url 'food:shelf_life_study_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

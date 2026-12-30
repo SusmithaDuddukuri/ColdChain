@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare solar arrays{% endblock %}
+{% block theme %}theme-energy{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'energy:index' %}">Energy &amp; Sustainability</a>
+  <span>/</span>
+  <a href="{% url 'energy:solar_array_list' %}">Solar Arrays</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare solar arrays</h1>
+  <a class="btn btn-ghost" href="{% url 'energy:solar_array_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.capacity_kwp != second.capacity_kwp %}differs{% endif %}">
+        <th>Capacity kwp</th>
+        <td>
+          {{ first.capacity_kwp|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.capacity_kwp|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.panel_count != second.panel_count %}differs{% endif %}">
+        <th>Panel count</th>
+        <td>
+          {{ first.panel_count|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.panel_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.tilt_degrees != second.tilt_degrees %}differs{% endif %}">
+        <th>Tilt degrees</th>
+        <td>
+          {{ first.tilt_degrees|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.tilt_degrees|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.net_metered != second.net_metered %}differs{% endif %}">
+        <th>Net metered</th>
+        <td>
+          {% if first.net_metered %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.net_metered %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

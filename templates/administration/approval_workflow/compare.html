@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare approval workflows{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <a href="{% url 'administration:approval_workflow_list' %}">Approval Workflows</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare approval workflows</h1>
+  <a class="btn btn-ghost" href="{% url 'administration:approval_workflow_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.step_count != second.step_count %}differs{% endif %}">
+        <th>Step count</th>
+        <td>
+          {{ first.step_count|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.step_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.approver_role != second.approver_role %}differs{% endif %}">
+        <th>Approver role</th>
+        <td>
+          {{ first.approver_role|default:"—" }}
+        </td>
+        <td>
+          {{ second.approver_role|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.limit_inr != second.limit_inr %}differs{% endif %}">
+        <th>Limit (₹)</th>
+        <td>
+          {{ first.limit_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.limit_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.parallel != second.parallel %}differs{% endif %}">
+        <th>Parallel</th>
+        <td>
+          {% if first.parallel %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.parallel %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

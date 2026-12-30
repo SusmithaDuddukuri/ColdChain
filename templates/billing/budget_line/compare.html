@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare budget lines{% endblock %}
+{% block theme %}theme-billing{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'billing:index' %}">Billing</a>
+  <span>/</span>
+  <a href="{% url 'billing:budget_line_list' %}">Budget Lines</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare budget lines</h1>
+  <a class="btn btn-ghost" href="{% url 'billing:budget_line_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.cost_centre != second.cost_centre %}differs{% endif %}">
+        <th>Cost centre</th>
+        <td>
+          {{ first.cost_centre|default:"—" }}
+        </td>
+        <td>
+          {{ second.cost_centre|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.budget_inr != second.budget_inr %}differs{% endif %}">
+        <th>Budget (₹)</th>
+        <td>
+          {{ first.budget_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.budget_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.spent_inr != second.spent_inr %}differs{% endif %}">
+        <th>Spent (₹)</th>
+        <td>
+          {{ first.spent_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.spent_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.fiscal_year != second.fiscal_year %}differs{% endif %}">
+        <th>Fiscal year</th>
+        <td>
+          {{ first.fiscal_year|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.fiscal_year|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

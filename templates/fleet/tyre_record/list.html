@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Tyre Records{% endblock %}
+{% block theme %}theme-fleet{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'fleet:index' %}">Fleet</a>
+  <span>/</span>
+  <span>Tyre Records</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Tyre Records</h1>
+    <p class="muted">{{ total }} tyre record record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'fleet:tyre_record_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:tyre_record_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'fleet:tyre_record_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'fleet:tyre_record_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'fleet:tyre_record_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:tyre_record_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'fleet:tyre_record_create' %}">＋ New tyre record</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Tread depth mm from</span>
+        <input class="input" type="number" step="any" name="tread_depth_mm_from" value="{{ request.GET.tread_depth_mm_from }}">
+      </label>
+      <label class="field">
+        <span>Tread depth mm to</span>
+        <input class="input" type="number" step="any" name="tread_depth_mm_to" value="{{ request.GET.tread_depth_mm_to }}">
+      </label>
+      <label class="field">
+        <span>Fitted (km) from</span>
+        <input class="input" type="number" name="fitted_km_from" value="{{ request.GET.fitted_km_from }}">
+      </label>
+      <label class="field">
+        <span>Fitted (km) to</span>
+        <input class="input" type="number" name="fitted_km_to" value="{{ request.GET.fitted_km_to }}">
+      </label>
+      <label class="field">
+        <span>Puncture count from</span>
+        <input class="input" type="number" name="puncture_count_from" value="{{ request.GET.puncture_count_from }}">
+      </label>
+      <label class="field">
+        <span>Puncture count to</span>
+        <input class="input" type="number" name="puncture_count_to" value="{{ request.GET.puncture_count_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'fleet:tyre_record_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'fleet:tyre_record_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "tread_depth_mm" %}asc{% elif sort == "-tread_depth_mm" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "tread_depth_mm" %}-{% endif %}tread_depth_mm">Tread depth mm</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "tyre_position" %}asc{% elif sort == "-tyre_position" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "tyre_position" %}-{% endif %}tyre_position">Tyre position</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "fitted_km" %}asc{% elif sort == "-fitted_km" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "fitted_km" %}-{% endif %}fitted_km">Fitted (km)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "puncture_count" %}asc{% elif sort == "-puncture_count" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "puncture_count" %}-{% endif %}puncture_count">Puncture count</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Tread depth mm">
+            {{ record.tread_depth_mm|default_if_none:"—" }}
+          </td>
+          <td data-label="Tyre position">
+            {{ record.tyre_position|default:"—" }}
+          </td>
+          <td data-label="Fitted (km)">
+            {{ record.fitted_km|default_if_none:"—" }}
+          </td>
+          <td data-label="Puncture count">
+            {{ record.puncture_count|default_if_none:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:tyre_record_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:tyre_record_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'fleet:tyre_record_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No tyre records match. 
+            <a href="{% url 'fleet:tyre_record_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Safety Gears board{% endblock %}
+{% block theme %}theme-workforce{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'workforce:index' %}">Workforce</a>
+  <span>/</span>
+  <a href="{% url 'workforce:safety_gear_list' %}">Safety Gears</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Safety Gears board</h1>
+  <a class="btn btn-ghost" href="{% url 'workforce:safety_gear_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Item type</dt>
+            <dd>
+              {{ record.item_type|default:"—" }}
+            </dd>
+            <dt>Size label</dt>
+            <dd>
+              {{ record.size_label|default:"—" }}
+            </dd>
+            <dt>Stock qty</dt>
+            <dd>
+              {{ record.stock_qty|default_if_none:"—" }}
+            </dd>
+            <dt>Cold rating (°C)</dt>
+            <dd>
+              {{ record.cold_rating_c|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'workforce:safety_gear_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

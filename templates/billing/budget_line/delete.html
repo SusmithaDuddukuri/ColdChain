@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ record.code }}{% endblock %}
+{% block theme %}theme-billing{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'billing:index' %}">Billing</a>
+  <span>/</span>
+  <a href="{% url 'billing:budget_line_list' %}">Budget Lines</a>
+  <span>/</span>
+  <span>Delete {{ record.code }}</span>
+</nav>
+<section class="card confirm">
+  <h1>Delete this budget line?</h1>
+  <p><strong>{{ record }}</strong> will be removed permanently.</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger" data-test="confirm">Yes, delete</button>
+    <a class="btn btn-ghost" href="{% url 'billing:budget_line_detail' record.pk %}">Keep it</a>
+  </form>
+</section>
+{% endblock %}

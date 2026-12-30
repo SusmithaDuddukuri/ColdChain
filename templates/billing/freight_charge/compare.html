@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare freight charges{% endblock %}
+{% block theme %}theme-billing{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'billing:index' %}">Billing</a>
+  <span>/</span>
+  <a href="{% url 'billing:freight_charge_list' %}">Freight Charges</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare freight charges</h1>
+  <a class="btn btn-ghost" href="{% url 'billing:freight_charge_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.shipment_ref != second.shipment_ref %}differs{% endif %}">
+        <th>Shipment ref</th>
+        <td>
+          {{ first.shipment_ref|default:"—" }}
+        </td>
+        <td>
+          {{ second.shipment_ref|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.base_inr != second.base_inr %}differs{% endif %}">
+        <th>Base (₹)</th>
+        <td>
+          {{ first.base_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.base_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.fuel_surcharge_inr != second.fuel_surcharge_inr %}differs{% endif %}">
+        <th>Fuel surcharge (₹)</th>
+        <td>
+          {{ first.fuel_surcharge_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.fuel_surcharge_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.billable_kg != second.billable_kg %}differs{% endif %}">
+        <th>Billable (kg)</th>
+        <td>
+          {{ first.billable_kg|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.billable_kg|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

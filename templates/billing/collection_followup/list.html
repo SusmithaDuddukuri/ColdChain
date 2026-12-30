@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Collection Followups{% endblock %}
+{% block theme %}theme-billing{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'billing:index' %}">Billing</a>
+  <span>/</span>
+  <span>Collection Followups</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Collection Followups</h1>
+    <p class="muted">{{ total }} collection followup record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'billing:collection_followup_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'billing:collection_followup_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'billing:collection_followup_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'billing:collection_followup_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'billing:collection_followup_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'billing:collection_followup_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'billing:collection_followup_create' %}">＋ New collection followup</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Promised (₹) from</span>
+        <input class="input" type="number" step="any" name="promised_inr_from" value="{{ request.GET.promised_inr_from }}">
+      </label>
+      <label class="field">
+        <span>Promised (₹) to</span>
+        <input class="input" type="number" step="any" name="promised_inr_to" value="{{ request.GET.promised_inr_to }}">
+      </label>
+      <label class="field">
+        <span>Promised date from</span>
+        <input class="input" type="date" name="promised_date_from" value="{{ request.GET.promised_date_from }}">
+      </label>
+      <label class="field">
+        <span>Promised date to</span>
+        <input class="input" type="date" name="promised_date_to" value="{{ request.GET.promised_date_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'billing:collection_followup_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'billing:collection_followup_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "customer_ref" %}asc{% elif sort == "-customer_ref" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "customer_ref" %}-{% endif %}customer_ref">Customer ref</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "promised_inr" %}asc{% elif sort == "-promised_inr" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "promised_inr" %}-{% endif %}promised_inr">Promised (₹)</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "promised_date" %}asc{% elif sort == "-promised_date" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "promised_date" %}-{% endif %}promised_date">Promised date</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "contacted_by" %}asc{% elif sort == "-contacted_by" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "contacted_by" %}-{% endif %}contacted_by">Contacted by</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Customer ref">
+            {{ record.customer_ref|default:"—" }}
+          </td>
+          <td data-label="Promised (₹)">
+            {{ record.promised_inr|default_if_none:"—" }}
+          </td>
+          <td data-label="Promised date">
+            {{ record.promised_date|date:"d M Y"|default:"—" }}
+          </td>
+          <td data-label="Contacted by">
+            {{ record.contacted_by|default:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'billing:collection_followup_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'billing:collection_followup_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'billing:collection_followup_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No collection followups match. 
+            <a href="{% url 'billing:collection_followup_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

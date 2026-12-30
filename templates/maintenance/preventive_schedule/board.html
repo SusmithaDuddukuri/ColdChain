@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Preventive Schedules board{% endblock %}
+{% block theme %}theme-maintenance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:index' %}">Maintenance</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:preventive_schedule_list' %}">Preventive Schedules</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Preventive Schedules board</h1>
+  <a class="btn btn-ghost" href="{% url 'maintenance:preventive_schedule_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Interval days</dt>
+            <dd>
+              {{ record.interval_days|default_if_none:"—" }}
+            </dd>
+            <dt>Next due date</dt>
+            <dd>
+              {{ record.next_due_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Asset ref</dt>
+            <dd>
+              {{ record.asset_ref|default:"—" }}
+            </dd>
+            <dt>Checklist items</dt>
+            <dd>
+              {{ record.checklist_items|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'maintenance:preventive_schedule_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

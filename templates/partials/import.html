@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block theme %}theme-{{ theme }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'dashboard' %}">Dashboard</a><span>/</span><a href="{{ list_url }}">Back to list</a></nav>
+<h1>{{ title }}</h1>
+{% if errors %}
+  <div class="card">
+    <h2 class="error">Nothing was imported</h2>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" class="card form">
+  {% csrf_token %}
+  <p>Upload a UTF-8 CSV with the same column headings as the export. <a href="{{ sample_url }}">Download the current export</a> to use as a template.</p>
+  <input class="input" type="file" name="file" accept=".csv,text/csv" required>
+  <div class="actions form-actions">
+    <button class="btn btn-primary" type="submit" data-test="upload">Import</button>
+    <a class="btn btn-ghost" href="{{ list_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

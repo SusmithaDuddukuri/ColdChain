@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare export jobs{% endblock %}
+{% block theme %}theme-analytics{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'analytics:index' %}">Analytics</a>
+  <span>/</span>
+  <a href="{% url 'analytics:export_job_list' %}">Export Jobs</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare export jobs</h1>
+  <a class="btn btn-ghost" href="{% url 'analytics:export_job_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.file_format != second.file_format %}differs{% endif %}">
+        <th>File format</th>
+        <td>
+          {{ first.file_format|default:"—" }}
+        </td>
+        <td>
+          {{ second.file_format|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.row_count != second.row_count %}differs{% endif %}">
+        <th>Row count</th>
+        <td>
+          {{ first.row_count|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.row_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.requested_by != second.requested_by %}differs{% endif %}">
+        <th>Requested by</th>
+        <td>
+          {{ first.requested_by|default:"—" }}
+        </td>
+        <td>
+          {{ second.requested_by|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.completed != second.completed %}differs{% endif %}">
+        <th>Completed</th>
+        <td>
+          {% if first.completed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.completed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

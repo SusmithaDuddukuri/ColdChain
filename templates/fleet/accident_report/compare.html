@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare accident reports{% endblock %}
+{% block theme %}theme-fleet{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'fleet:index' %}">Fleet</a>
+  <span>/</span>
+  <a href="{% url 'fleet:accident_report_list' %}">Accident Reports</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare accident reports</h1>
+  <a class="btn btn-ghost" href="{% url 'fleet:accident_report_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.damage_estimate_inr != second.damage_estimate_inr %}differs{% endif %}">
+        <th>Damage estimate (₹)</th>
+        <td>
+          {{ first.damage_estimate_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.damage_estimate_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.injuries_count != second.injuries_count %}differs{% endif %}">
+        <th>Injuries count</th>
+        <td>
+          {{ first.injuries_count|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.injuries_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.location_text != second.location_text %}differs{% endif %}">
+        <th>Location text</th>
+        <td>
+          {{ first.location_text|default:"—" }}
+        </td>
+        <td>
+          {{ second.location_text|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.cargo_affected != second.cargo_affected %}differs{% endif %}">
+        <th>Cargo affected</th>
+        <td>
+          {% if first.cargo_affected %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.cargo_affected %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

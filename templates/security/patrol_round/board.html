@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Patrol Rounds board{% endblock %}
+{% block theme %}theme-security{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'security:index' %}">Security</a>
+  <span>/</span>
+  <a href="{% url 'security:patrol_round_list' %}">Patrol Rounds</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Patrol Rounds board</h1>
+  <a class="btn btn-ghost" href="{% url 'security:patrol_round_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Guard name</dt>
+            <dd>
+              {{ record.guard_name|default:"—" }}
+            </dd>
+            <dt>Checkpoint count</dt>
+            <dd>
+              {{ record.checkpoint_count|default_if_none:"—" }}
+            </dd>
+            <dt>Missed count</dt>
+            <dd>
+              {{ record.missed_count|default_if_none:"—" }}
+            </dd>
+            <dt>Duration (minutes)</dt>
+            <dd>
+              {{ record.duration_minutes|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'security:patrol_round_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

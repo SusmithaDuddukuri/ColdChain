@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare feedback surveys{% endblock %}
+{% block theme %}theme-customers{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'customers:index' %}">Customers</a>
+  <span>/</span>
+  <a href="{% url 'customers:feedback_survey_list' %}">Feedback Surveys</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare feedback surveys</h1>
+  <a class="btn btn-ghost" href="{% url 'customers:feedback_survey_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.rating_stars != second.rating_stars %}differs{% endif %}">
+        <th>Rating stars</th>
+        <td>
+          {{ first.rating_stars|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.rating_stars|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.recommend_score != second.recommend_score %}differs{% endif %}">
+        <th>Recommend score</th>
+        <td>
+          {{ first.recommend_score|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.recommend_score|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.comment_text != second.comment_text %}differs{% endif %}">
+        <th>Comment text</th>
+        <td>
+          {{ first.comment_text|default:"—" }}
+        </td>
+        <td>
+          {{ second.comment_text|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.follow_up != second.follow_up %}differs{% endif %}">
+        <th>Follow up</th>
+        <td>
+          {% if first.follow_up %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.follow_up %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

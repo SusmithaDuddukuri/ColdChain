@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Safety Gears report{% endblock %}
+{% block content %}
+<h1>Safety Gears</h1>
+<p><a href="{% url 'workforce:safety_gear_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Item type</th>
+        <td>
+          {{ record.item_type|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Size label</th>
+        <td>
+          {{ record.size_label|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Stock qty</th>
+        <td>
+          {{ record.stock_qty|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Cold rating (°C)</th>
+        <td>
+          {{ record.cold_rating_c|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

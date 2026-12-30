@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Certificate Of Analysises{% endblock %}
+{% block theme %}theme-documents{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'documents:index' %}">Documents</a>
+  <span>/</span>
+  <span>Certificate Of Analysises</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Certificate Of Analysises</h1>
+    <p class="muted">{{ total }} certificate of analysis record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'documents:certificate_of_analysis_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'documents:certificate_of_analysis_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'documents:certificate_of_analysis_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'documents:certificate_of_analysis_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'documents:certificate_of_analysis_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'documents:certificate_of_analysis_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'documents:certificate_of_analysis_create' %}">＋ New certificate of analysis</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Passed</span>
+    <select class="input" name="passed">
+      <option value="">Any</option>
+      <option value="yes" {% if request.GET.passed == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if request.GET.passed == "no" %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'documents:certificate_of_analysis_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'documents:certificate_of_analysis_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "batch_ref" %}asc{% elif sort == "-batch_ref" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "batch_ref" %}-{% endif %}batch_ref">Batch ref</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "lab_name" %}asc{% elif sort == "-lab_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "lab_name" %}-{% endif %}lab_name">Lab name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "result_text" %}asc{% elif sort == "-result_text" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "result_text" %}-{% endif %}result_text">Result text</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "passed" %}asc{% elif sort == "-passed" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "passed" %}-{% endif %}passed">Passed</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Batch ref">
+            {{ record.batch_ref|default:"—" }}
+          </td>
+          <td data-label="Lab name">
+            {{ record.lab_name|default:"—" }}
+          </td>
+          <td data-label="Result text">
+            {{ record.result_text|default:"—" }}
+          </td>
+          <td data-label="Passed">
+            {% if record.passed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'documents:certificate_of_analysis_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'documents:certificate_of_analysis_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'documents:certificate_of_analysis_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No certificate of analysises match. 
+            <a href="{% url 'documents:certificate_of_analysis_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

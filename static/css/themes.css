@@ -1,0 +1,100 @@
+.theme-fleet {
+  --accent: hsl(190 72% 45%);
+  --accent-2: hsl(235 80% 55%);
+  --accent-soft: hsl(190 80% 50% / 0.12);
+}
+.theme-warehouse {
+  --accent: hsl(208 72% 45%);
+  --accent-2: hsl(253 80% 55%);
+  --accent-soft: hsl(208 80% 50% / 0.12);
+}
+.theme-inventory {
+  --accent: hsl(226 72% 45%);
+  --accent-2: hsl(271 80% 55%);
+  --accent-soft: hsl(226 80% 50% / 0.12);
+}
+.theme-shipments {
+  --accent: hsl(244 72% 45%);
+  --accent-2: hsl(289 80% 55%);
+  --accent-soft: hsl(244 80% 50% / 0.12);
+}
+.theme-routes {
+  --accent: hsl(262 72% 45%);
+  --accent-2: hsl(307 80% 55%);
+  --accent-soft: hsl(262 80% 50% / 0.12);
+}
+.theme-monitoring {
+  --accent: hsl(280 72% 45%);
+  --accent-2: hsl(325 80% 55%);
+  --accent-soft: hsl(280 80% 50% / 0.12);
+}
+.theme-maintenance {
+  --accent: hsl(298 72% 45%);
+  --accent-2: hsl(343 80% 55%);
+  --accent-soft: hsl(298 80% 50% / 0.12);
+}
+.theme-compliance {
+  --accent: hsl(316 72% 45%);
+  --accent-2: hsl(1 80% 55%);
+  --accent-soft: hsl(316 80% 50% / 0.12);
+}
+.theme-customers {
+  --accent: hsl(334 72% 45%);
+  --accent-2: hsl(19 80% 55%);
+  --accent-soft: hsl(334 80% 50% / 0.12);
+}
+.theme-suppliers {
+  --accent: hsl(352 72% 45%);
+  --accent-2: hsl(37 80% 55%);
+  --accent-soft: hsl(352 80% 50% / 0.12);
+}
+.theme-workforce {
+  --accent: hsl(10 72% 45%);
+  --accent-2: hsl(55 80% 55%);
+  --accent-soft: hsl(10 80% 50% / 0.12);
+}
+.theme-billing {
+  --accent: hsl(28 72% 45%);
+  --accent-2: hsl(73 80% 55%);
+  --accent-soft: hsl(28 80% 50% / 0.12);
+}
+.theme-pharma {
+  --accent: hsl(46 72% 45%);
+  --accent-2: hsl(91 80% 55%);
+  --accent-soft: hsl(46 80% 50% / 0.12);
+}
+.theme-food {
+  --accent: hsl(64 72% 45%);
+  --accent-2: hsl(109 80% 55%);
+  --accent-soft: hsl(64 80% 50% / 0.12);
+}
+.theme-energy {
+  --accent: hsl(82 72% 45%);
+  --accent-2: hsl(127 80% 55%);
+  --accent-soft: hsl(82 80% 50% / 0.12);
+}
+.theme-security {
+  --accent: hsl(100 72% 45%);
+  --accent-2: hsl(145 80% 55%);
+  --accent-soft: hsl(100 80% 50% / 0.12);
+}
+.theme-analytics {
+  --accent: hsl(118 72% 45%);
+  --accent-2: hsl(163 80% 55%);
+  --accent-soft: hsl(118 80% 50% / 0.12);
+}
+.theme-documents {
+  --accent: hsl(136 72% 45%);
+  --accent-2: hsl(181 80% 55%);
+  --accent-soft: hsl(136 80% 50% / 0.12);
+}
+.theme-notifications {
+  --accent: hsl(154 72% 45%);
+  --accent-2: hsl(199 80% 55%);
+  --accent-soft: hsl(154 80% 50% / 0.12);
+}
+.theme-administration {
+  --accent: hsl(172 72% 45%);
+  --accent-2: hsl(217 80% 55%);
+  --accent-soft: hsl(172 80% 50% / 0.12);
+}

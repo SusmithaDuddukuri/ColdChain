@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Warehouses{% endblock %}
+{% block theme %}theme-warehouse{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'warehouse:index' %}">Warehouses</a>
+  <span>/</span>
+  <span>Warehouses</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Warehouses</h1>
+    <p class="muted">{{ total }} warehouse record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'warehouse:warehouse_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'warehouse:warehouse_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'warehouse:warehouse_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'warehouse:warehouse_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'warehouse:warehouse_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'warehouse:warehouse_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'warehouse:warehouse_create' %}">＋ New warehouse</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Capacity pallets from</span>
+        <input class="input" type="number" name="capacity_pallets_from" value="{{ request.GET.capacity_pallets_from }}">
+      </label>
+      <label class="field">
+        <span>Capacity pallets to</span>
+        <input class="input" type="number" name="capacity_pallets_to" value="{{ request.GET.capacity_pallets_to }}">
+      </label>
+      <label class="field">
+        <span>Area sqm from</span>
+        <input class="input" type="number" step="any" name="area_sqm_from" value="{{ request.GET.area_sqm_from }}">
+      </label>
+      <label class="field">
+        <span>Area sqm to</span>
+        <input class="input" type="number" step="any" name="area_sqm_to" value="{{ request.GET.area_sqm_to }}">
+      </label>
+      <label class="field">
+        <span>Backup power hours from</span>
+        <input class="input" type="number" name="backup_power_hours_from" value="{{ request.GET.backup_power_hours_from }}">
+      </label>
+      <label class="field">
+        <span>Backup power hours to</span>
+        <input class="input" type="number" name="backup_power_hours_to" value="{{ request.GET.backup_power_hours_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'warehouse:warehouse_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'warehouse:warehouse_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "city" %}asc{% elif sort == "-city" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "city" %}-{% endif %}city">City</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "capacity_pallets" %}asc{% elif sort == "-capacity_pallets" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "capacity_pallets" %}-{% endif %}capacity_pallets">Capacity pallets</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "area_sqm" %}asc{% elif sort == "-area_sqm" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "area_sqm" %}-{% endif %}area_sqm">Area sqm</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "backup_power_hours" %}asc{% elif sort == "-backup_power_hours" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "backup_power_hours" %}-{% endif %}backup_power_hours">Backup power hours</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="City">
+            {{ record.city|default:"—" }}
+          </td>
+          <td data-label="Capacity pallets">
+            {{ record.capacity_pallets|default_if_none:"—" }}
+          </td>
+          <td data-label="Area sqm">
+            {{ record.area_sqm|default_if_none:"—" }}
+          </td>
+          <td data-label="Backup power hours">
+            {{ record.backup_power_hours|default_if_none:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'warehouse:warehouse_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'warehouse:warehouse_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'warehouse:warehouse_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No warehouses match. 
+            <a href="{% url 'warehouse:warehouse_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

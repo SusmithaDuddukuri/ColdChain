@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare preventive schedules{% endblock %}
+{% block theme %}theme-maintenance{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:index' %}">Maintenance</a>
+  <span>/</span>
+  <a href="{% url 'maintenance:preventive_schedule_list' %}">Preventive Schedules</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare preventive schedules</h1>
+  <a class="btn btn-ghost" href="{% url 'maintenance:preventive_schedule_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.interval_days != second.interval_days %}differs{% endif %}">
+        <th>Interval days</th>
+        <td>
+          {{ first.interval_days|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.interval_days|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.next_due_date != second.next_due_date %}differs{% endif %}">
+        <th>Next due date</th>
+        <td>
+          {{ first.next_due_date|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.next_due_date|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.asset_ref != second.asset_ref %}differs{% endif %}">
+        <th>Asset ref</th>
+        <td>
+          {{ first.asset_ref|default:"—" }}
+        </td>
+        <td>
+          {{ second.asset_ref|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.checklist_items != second.checklist_items %}differs{% endif %}">
+        <th>Checklist items</th>
+        <td>
+          {{ first.checklist_items|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.checklist_items|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

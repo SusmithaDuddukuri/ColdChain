@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Payroll Runs board{% endblock %}
+{% block theme %}theme-workforce{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'workforce:index' %}">Workforce</a>
+  <span>/</span>
+  <a href="{% url 'workforce:payroll_run_list' %}">Payroll Runs</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Payroll Runs board</h1>
+  <a class="btn btn-ghost" href="{% url 'workforce:payroll_run_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Period label</dt>
+            <dd>
+              {{ record.period_label|default:"—" }}
+            </dd>
+            <dt>Headcount</dt>
+            <dd>
+              {{ record.headcount|default_if_none:"—" }}
+            </dd>
+            <dt>Gross (₹)</dt>
+            <dd>
+              {{ record.gross_inr|default_if_none:"—" }}
+            </dd>
+            <dt>Deductions (₹)</dt>
+            <dd>
+              {{ record.deductions_inr|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'workforce:payroll_run_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

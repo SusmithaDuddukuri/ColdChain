@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare mean kinetic reports{% endblock %}
+{% block theme %}theme-monitoring{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'monitoring:index' %}">Temperature Monitoring</a>
+  <span>/</span>
+  <a href="{% url 'monitoring:mean_kinetic_report_list' %}">Mean Kinetic Reports</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare mean kinetic reports</h1>
+  <a class="btn btn-ghost" href="{% url 'monitoring:mean_kinetic_report_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.mkt_value_c != second.mkt_value_c %}differs{% endif %}">
+        <th>Mkt value (°C)</th>
+        <td>
+          {{ first.mkt_value_c|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.mkt_value_c|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.period_days != second.period_days %}differs{% endif %}">
+        <th>Period days</th>
+        <td>
+          {{ first.period_days|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.period_days|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reading_count != second.reading_count %}differs{% endif %}">
+        <th>Reading count</th>
+        <td>
+          {{ first.reading_count|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.reading_count|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.acceptable != second.acceptable %}differs{% endif %}">
+        <th>Acceptable</th>
+        <td>
+          {% if first.acceptable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.acceptable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

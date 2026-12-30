@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ record.code }}{% endblock %}
+{% block theme %}theme-documents{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'documents:index' %}">Documents</a>
+  <span>/</span>
+  <a href="{% url 'documents:manifest_list' %}">Manifests</a>
+  <span>/</span>
+  <span>{{ record.code }}</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>{{ record.name }}</h1>
+    <p class="muted"><span class="code">{{ record.code }}</span>
+      <span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'documents:manifest_list' %}">← Back to list</a>
+    {% if record.next_status %}
+      <form method="post" action="{% url 'documents:manifest_advance' record.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-accent" type="submit" data-test="advance">Advance status →</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-ghost" data-test="sheet" href="{% url 'documents:manifest_sheet' record.pk %}">Print sheet</a>
+    <a class="btn btn-ghost" data-test="history" href="{% url 'documents:manifest_history' record.pk %}">History</a>
+    <form method="post" action="{% url 'documents:manifest_clone' record.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost" type="submit" data-test="clone">Clone</button>
+    </form>
+    <a class="btn btn-primary" data-test="edit" href="{% url 'documents:manifest_update' record.pk %}">Edit</a>
+    <a class="btn btn-danger" data-test="delete" href="{% url 'documents:manifest_delete' record.pk %}">Delete</a>
+  </div>
+</header>
+
+<ol class="stepper">
+  {% for value, text in record.Status.choices %}
+    <li class="{% if value == record.status %}current{% endif %}">{{ text }}</li>
+  {% endfor %}
+</ol>
+
+<section class="card">
+  <h2>Manifest details</h2>
+  <dl class="details">
+    <div class="detail">
+      <dt>Document Folder</dt>
+      <dd>
+        {% if record.parent %}
+          <a href="{{ record.parent.get_absolute_url }}">{{ record.parent }}</a>
+        {% else %}
+          —
+        {% endif %}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Vehicle ref</dt>
+      <dd>
+        {{ record.vehicle_ref|default:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Package count</dt>
+      <dd>
+        {{ record.package_count|default_if_none:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Total (kg)</dt>
+      <dd>
+        {{ record.total_kg|default_if_none:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Dispatch date</dt>
+      <dd>
+        {{ record.dispatch_date|date:"d M Y"|default:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Owner name</dt>
+      <dd>
+        {{ record.owner_name|default:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Priority rank</dt>
+      <dd>
+        {{ record.priority_rank|default_if_none:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Review on</dt>
+      <dd>
+        {{ record.review_on|date:"d M Y"|default:"—" }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Reference url</dt>
+      <dd>
+        {{ record.reference_url|default:"—" }}
+      </dd>
+    </div>
+    <div class="detail wide">
+      <dt>Notes</dt>
+      <dd>
+        {{ record.notes|default:"—"|linebreaksbr }}
+      </dd>
+    </div>
+    <div class="detail">
+      <dt>Created</dt>
+      <dd>{{ record.created_at|date:"d M Y, H:i" }}</dd>
+    </div>
+    <div class="detail">
+      <dt>Last updated</dt>
+      <dd>{{ record.updated_at|date:"d M Y, H:i" }}</dd>
+    </div>
+  </dl>
+</section>
+{% if related %}
+  <section class="card">
+    <h2>Linked records</h2>
+    <div class="tiles">
+      {% for item in related %}
+        <div class="tile">
+          <strong>{{ item.count }}</strong>
+          <span>{{ item.title }}</span>
+          <div>
+            <a class="btn btn-sm btn-ghost" href="{% url item.list_url %}?parent={{ record.pk }}">Open</a>
+            <a class="btn btn-sm btn-primary" href="{% url item.create_url %}?parent={{ record.pk }}">Add</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

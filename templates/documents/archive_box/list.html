@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Archive Boxes{% endblock %}
+{% block theme %}theme-documents{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'documents:index' %}">Documents</a>
+  <span>/</span>
+  <span>Archive Boxes</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Archive Boxes</h1>
+    <p class="muted">{{ total }} archive box record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'documents:archive_box_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'documents:archive_box_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'documents:archive_box_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'documents:archive_box_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'documents:archive_box_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'documents:archive_box_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'documents:archive_box_create' %}">＋ New archive box</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>File count from</span>
+        <input class="input" type="number" name="file_count_from" value="{{ request.GET.file_count_from }}">
+      </label>
+      <label class="field">
+        <span>File count to</span>
+        <input class="input" type="number" name="file_count_to" value="{{ request.GET.file_count_to }}">
+      </label>
+      <label class="field">
+        <span>Destroy after from</span>
+        <input class="input" type="date" name="destroy_after_from" value="{{ request.GET.destroy_after_from }}">
+      </label>
+      <label class="field">
+        <span>Destroy after to</span>
+        <input class="input" type="date" name="destroy_after_to" value="{{ request.GET.destroy_after_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'documents:archive_box_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'documents:archive_box_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "box_number" %}asc{% elif sort == "-box_number" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "box_number" %}-{% endif %}box_number">Box number</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "shelf_code" %}asc{% elif sort == "-shelf_code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "shelf_code" %}-{% endif %}shelf_code">Shelf code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "file_count" %}asc{% elif sort == "-file_count" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "file_count" %}-{% endif %}file_count">File count</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "destroy_after" %}asc{% elif sort == "-destroy_after" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "destroy_after" %}-{% endif %}destroy_after">Destroy after</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Box number">
+            {{ record.box_number|default:"—" }}
+          </td>
+          <td data-label="Shelf code">
+            {{ record.shelf_code|default:"—" }}
+          </td>
+          <td data-label="File count">
+            {{ record.file_count|default_if_none:"—" }}
+          </td>
+          <td data-label="Destroy after">
+            {{ record.destroy_after|date:"d M Y"|default:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'documents:archive_box_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'documents:archive_box_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'documents:archive_box_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No archive boxes match. 
+            <a href="{% url 'documents:archive_box_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

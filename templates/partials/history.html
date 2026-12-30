@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}History of {{ record.code }}{% endblock %}
+{% block theme %}theme-{{ theme }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'dashboard' %}">Dashboard</a><span>/</span><a href="{{ list_url }}">List</a><span>/</span><a href="{{ record.get_absolute_url }}">{{ record.code }}</a></nav>
+<h1>History of {{ record }}</h1>
+<section class="card">
+  <ul class="list timeline">
+    {% for entry in entries %}
+      <li>
+        <div>
+          <strong>{{ entry.action|title }}</strong> by {{ entry.user.username|default:"(removed user)" }}
+          {% for change in entry.changes %}<div class="muted">{{ change.field }}: {{ change.old }} → {{ change.new }}</div>{% endfor %}
+        </div>
+        <span class="muted">{{ entry.created_at|date:"d M Y, H:i" }}</span>
+      </li>
+    {% empty %}
+      <li>No changes recorded yet. Sample data has no history.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

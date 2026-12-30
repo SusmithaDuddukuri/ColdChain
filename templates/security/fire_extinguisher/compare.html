@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare fire extinguishers{% endblock %}
+{% block theme %}theme-security{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'security:index' %}">Security</a>
+  <span>/</span>
+  <a href="{% url 'security:fire_extinguisher_list' %}">Fire Extinguishers</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare fire extinguishers</h1>
+  <a class="btn btn-ghost" href="{% url 'security:fire_extinguisher_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.capacity_kg != second.capacity_kg %}differs{% endif %}">
+        <th>Capacity (kg)</th>
+        <td>
+          {{ first.capacity_kg|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.capacity_kg|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.agent_type != second.agent_type %}differs{% endif %}">
+        <th>Agent type</th>
+        <td>
+          {{ first.agent_type|default:"—" }}
+        </td>
+        <td>
+          {{ second.agent_type|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.next_refill_date != second.next_refill_date %}differs{% endif %}">
+        <th>Next refill date</th>
+        <td>
+          {{ first.next_refill_date|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.next_refill_date|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.pressure_ok != second.pressure_ok %}differs{% endif %}">
+        <th>Pressure ok</th>
+        <td>
+          {% if first.pressure_ok %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.pressure_ok %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

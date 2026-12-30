@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Webhook Endpoints report{% endblock %}
+{% block content %}
+<h1>Webhook Endpoints</h1>
+<p><a href="{% url 'notifications:webhook_endpoint_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Target url</th>
+        <td>
+          {{ record.target_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Event name</th>
+        <td>
+          {{ record.event_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Timeout seconds</th>
+        <td>
+          {{ record.timeout_seconds|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Enabled</th>
+        <td>
+          {% if record.enabled %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

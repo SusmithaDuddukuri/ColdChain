@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare dashboard widgets{% endblock %}
+{% block theme %}theme-analytics{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'analytics:index' %}">Analytics</a>
+  <span>/</span>
+  <a href="{% url 'analytics:dashboard_widget_list' %}">Dashboard Widgets</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare dashboard widgets</h1>
+  <a class="btn btn-ghost" href="{% url 'analytics:dashboard_widget_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.chart_type != second.chart_type %}differs{% endif %}">
+        <th>Chart type</th>
+        <td>
+          {{ first.chart_type|default:"—" }}
+        </td>
+        <td>
+          {{ second.chart_type|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.data_source != second.data_source %}differs{% endif %}">
+        <th>Data source</th>
+        <td>
+          {{ first.data_source|default:"—" }}
+        </td>
+        <td>
+          {{ second.data_source|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.refresh_minutes != second.refresh_minutes %}differs{% endif %}">
+        <th>Refresh (minutes)</th>
+        <td>
+          {{ first.refresh_minutes|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.refresh_minutes|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.column_span != second.column_span %}differs{% endif %}">
+        <th>Column span</th>
+        <td>
+          {{ first.column_span|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.column_span|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

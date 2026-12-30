@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare return shipments{% endblock %}
+{% block theme %}theme-shipments{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'shipments:index' %}">Shipments</a>
+  <span>/</span>
+  <a href="{% url 'shipments:return_shipment_list' %}">Return Shipments</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare return shipments</h1>
+  <a class="btn btn-ghost" href="{% url 'shipments:return_shipment_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.return_reason != second.return_reason %}differs{% endif %}">
+        <th>Return reason</th>
+        <td>
+          {{ first.return_reason|default:"—" }}
+        </td>
+        <td>
+          {{ second.return_reason|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.quantity != second.quantity %}differs{% endif %}">
+        <th>Quantity</th>
+        <td>
+          {{ first.quantity|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.quantity|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.restockable != second.restockable %}differs{% endif %}">
+        <th>Restockable</th>
+        <td>
+          {% if first.restockable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.restockable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.credit_inr != second.credit_inr %}differs{% endif %}">
+        <th>Credit (₹)</th>
+        <td>
+          {{ first.credit_inr|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.credit_inr|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

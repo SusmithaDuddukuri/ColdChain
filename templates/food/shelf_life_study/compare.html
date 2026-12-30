@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare shelf life studies{% endblock %}
+{% block theme %}theme-food{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'food:index' %}">Food Safety</a>
+  <span>/</span>
+  <a href="{% url 'food:shelf_life_study_list' %}">Shelf Life Studies</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare shelf life studies</h1>
+  <a class="btn btn-ghost" href="{% url 'food:shelf_life_study_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.product_ref != second.product_ref %}differs{% endif %}">
+        <th>Product ref</th>
+        <td>
+          {{ first.product_ref|default:"—" }}
+        </td>
+        <td>
+          {{ second.product_ref|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.study_days != second.study_days %}differs{% endif %}">
+        <th>Study days</th>
+        <td>
+          {{ first.study_days|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.study_days|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.storage_temp_c != second.storage_temp_c %}differs{% endif %}">
+        <th>Storage temp (°C)</th>
+        <td>
+          {{ first.storage_temp_c|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.storage_temp_c|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.passed != second.passed %}differs{% endif %}">
+        <th>Passed</th>
+        <td>
+          {% if first.passed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.passed %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

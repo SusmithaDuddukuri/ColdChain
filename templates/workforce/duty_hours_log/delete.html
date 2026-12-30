@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ record.code }}{% endblock %}
+{% block theme %}theme-workforce{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'workforce:index' %}">Workforce</a>
+  <span>/</span>
+  <a href="{% url 'workforce:duty_hours_log_list' %}">Duty Hours Logs</a>
+  <span>/</span>
+  <span>Delete {{ record.code }}</span>
+</nav>
+<section class="card confirm">
+  <h1>Delete this duty hours log?</h1>
+  <p><strong>{{ record }}</strong> will be removed permanently.</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger" data-test="confirm">Yes, delete</button>
+    <a class="btn btn-ghost" href="{% url 'workforce:duty_hours_log_detail' record.pk %}">Keep it</a>
+  </form>
+</section>
+{% endblock %}

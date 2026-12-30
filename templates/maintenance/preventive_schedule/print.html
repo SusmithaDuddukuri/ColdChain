@@ -1,0 +1,74 @@
+{% extends "print_base.html" %}
+{% block title %}Preventive Schedules report{% endblock %}
+{% block content %}
+<h1>Preventive Schedules</h1>
+<p><a href="{% url 'maintenance:preventive_schedule_list' %}">← Back to list</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this page</button>
+{% for record in records %}
+  <article class="print-record">
+    <h2>{{ record.code }} · {{ record.name }}</h2>
+    <table class="print-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ record.get_status_display }}</td>
+      </tr>
+      <tr>
+        <th>Interval days</th>
+        <td>
+          {{ record.interval_days|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Next due date</th>
+        <td>
+          {{ record.next_due_date|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Asset ref</th>
+        <td>
+          {{ record.asset_ref|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Checklist items</th>
+        <td>
+          {{ record.checklist_items|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Owner name</th>
+        <td>
+          {{ record.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Priority rank</th>
+        <td>
+          {{ record.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Review on</th>
+        <td>
+          {{ record.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Reference url</th>
+        <td>
+          {{ record.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td>
+          {{ record.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </table>
+  </article>
+{% empty %}
+  <p>No records.</p>
+{% endfor %}
+{% endblock %}

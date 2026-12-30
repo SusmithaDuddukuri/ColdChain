@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Traffic Advisories board{% endblock %}
+{% block theme %}theme-routes{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'routes:index' %}">Routes</a>
+  <span>/</span>
+  <a href="{% url 'routes:traffic_advisory_list' %}">Traffic Advisories</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Traffic Advisories board</h1>
+  <a class="btn btn-ghost" href="{% url 'routes:traffic_advisory_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Road name</dt>
+            <dd>
+              {{ record.road_name|default:"—" }}
+            </dd>
+            <dt>Delay (minutes)</dt>
+            <dd>
+              {{ record.delay_minutes|default_if_none:"—" }}
+            </dd>
+            <dt>Source name</dt>
+            <dd>
+              {{ record.source_name|default:"—" }}
+            </dd>
+            <dt>Detour available</dt>
+            <dd>
+              {% if record.detour_available %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'routes:traffic_advisory_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

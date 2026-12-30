@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ record.code }}{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <a href="{% url 'administration:release_note_list' %}">Release Notes</a>
+  <span>/</span>
+  <span>Delete {{ record.code }}</span>
+</nav>
+<section class="card confirm">
+  <h1>Delete this release note?</h1>
+  <p><strong>{{ record }}</strong> will be removed permanently.</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger" data-test="confirm">Yes, delete</button>
+    <a class="btn btn-ghost" href="{% url 'administration:release_note_detail' record.pk %}">Keep it</a>
+  </form>
+</section>
+{% endblock %}

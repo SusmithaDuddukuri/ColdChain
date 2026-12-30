@@ -1,0 +1,78 @@
+{% extends "print_base.html" %}
+{% block title %}{{ record.code }} record sheet{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{{ record.get_absolute_url }}">← Back to record</a></p>
+<button class="btn btn-primary no-print" type="button" data-print>Print this sheet</button>
+<h1>Packaging Type record sheet</h1>
+<h2>{{ record.code }} · {{ record.name }}</h2>
+<table class="print-table">
+  <tbody>
+    <tr>
+      <th>Status</th>
+      <td>{{ record.get_status_display }}</td>
+    </tr>
+    <tr>
+      <th>Material name</th>
+      <td>
+        {{ record.material_name|default:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Volume litres</th>
+      <td>
+        {{ record.volume_litres|default_if_none:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Hold hours</th>
+      <td>
+        {{ record.hold_hours|default_if_none:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Reusable</th>
+      <td>
+        {% if record.reusable %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>Owner name</th>
+      <td>
+        {{ record.owner_name|default:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Priority rank</th>
+      <td>
+        {{ record.priority_rank|default_if_none:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Review on</th>
+      <td>
+        {{ record.review_on|date:"d M Y"|default:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Reference url</th>
+      <td>
+        {{ record.reference_url|default:"—" }}
+      </td>
+    </tr>
+    <tr>
+      <th>Notes</th>
+      <td>
+        {{ record.notes|default:"—"|linebreaksbr }}
+      </td>
+    </tr>
+    <tr>
+      <th>Last updated</th>
+      <td>{{ record.updated_at|date:"d M Y, H:i" }}</td>
+    </tr>
+  </tbody>
+</table>
+<div class="signatures">
+  <div>Prepared by</div>
+  <div>Checked by</div>
+</div>
+{% endblock %}

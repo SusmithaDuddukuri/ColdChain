@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{% if record %}Edit {{ record.code }}{% else %}New blood unit transport{% endif %}{% endblock %}
+{% block theme %}theme-pharma{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'pharma:index' %}">Pharma &amp; Vaccines</a>
+  <span>/</span>
+  <a href="{% url 'pharma:blood_unit_transport_list' %}">Blood Unit Transports</a>
+  <span>/</span>
+  <span>{% if record %}Edit {{ record.code }}{% else %}New{% endif %}</span>
+</nav>
+<header class="page-head">
+  <h1>{% if record %}Edit {{ record.code }}{% else %}New blood unit transport{% endif %}</h1>
+</header>
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <fieldset>
+    <legend>Identification</legend>
+    <div class="grid">
+    <div class="field {% if form.code.errors %}has-error{% endif %}">
+      <label for="{{ form.code.id_for_label }}">
+        Code <em class="req">*</em>
+      </label>
+      {{ form.code }}
+      {% for error in form.code.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.name.errors %}has-error{% endif %}">
+      <label for="{{ form.name.id_for_label }}">
+        Name <em class="req">*</em>
+      </label>
+      {{ form.name }}
+      {% for error in form.name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.status.errors %}has-error{% endif %}">
+      <label for="{{ form.status.id_for_label }}">
+        Status <em class="req">*</em>
+      </label>
+      {{ form.status }}
+      {% for error in form.status.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.parent.errors %}has-error{% endif %}">
+      <label for="{{ form.parent.id_for_label }}">
+        Vaccine Lot
+      </label>
+      {{ form.parent }}
+      {% for error in form.parent.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Blood Unit Transport details</legend>
+    <div class="grid">
+    <div class="field {% if form.blood_group.errors %}has-error{% endif %}">
+      <label for="{{ form.blood_group.id_for_label }}">
+        Blood group
+      </label>
+      {{ form.blood_group }}
+      {% for error in form.blood_group.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.unit_count.errors %}has-error{% endif %}">
+      <label for="{{ form.unit_count.id_for_label }}">
+        Unit count
+      </label>
+      {{ form.unit_count }}
+      {% for error in form.unit_count.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.collected_date.errors %}has-error{% endif %}">
+      <label for="{{ form.collected_date.id_for_label }}">
+        Collected date
+      </label>
+      {{ form.collected_date }}
+      {% for error in form.collected_date.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field check {% if form.crossmatched.errors %}has-error{% endif %}">
+      <label for="{{ form.crossmatched.id_for_label }}">
+        Crossmatched
+      </label>
+      {{ form.crossmatched }}
+      {% for error in form.crossmatched.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Ownership and notes</legend>
+    <div class="grid">
+    <div class="field {% if form.owner_name.errors %}has-error{% endif %}">
+      <label for="{{ form.owner_name.id_for_label }}">
+        Owner name
+      </label>
+      {{ form.owner_name }}
+      {% for error in form.owner_name.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.priority_rank.errors %}has-error{% endif %}">
+      <label for="{{ form.priority_rank.id_for_label }}">
+        Priority rank
+      </label>
+      {{ form.priority_rank }}
+      {% for error in form.priority_rank.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.review_on.errors %}has-error{% endif %}">
+      <label for="{{ form.review_on.id_for_label }}">
+        Review on
+      </label>
+      {{ form.review_on }}
+      {% for error in form.review_on.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field {% if form.reference_url.errors %}has-error{% endif %}">
+      <label for="{{ form.reference_url.id_for_label }}">
+        Reference url
+      </label>
+      {{ form.reference_url }}
+      {% for error in form.reference_url.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    <div class="field wide {% if form.notes.errors %}has-error{% endif %}">
+      <label for="{{ form.notes.id_for_label }}">
+        Notes
+      </label>
+      {{ form.notes }}
+      {% for error in form.notes.errors %}
+        <small class="error">{{ error }}</small>
+      {% endfor %}
+    </div>
+    </div>
+  </fieldset>
+  <div class="actions form-actions">
+    <button type="submit" class="btn btn-primary" data-test="save">{% if record %}Save changes{% else %}Create{% endif %}</button>
+    <a class="btn btn-ghost" href="{% if record %}{% url 'pharma:blood_unit_transport_detail' record.pk %}{% else %}{% url 'pharma:blood_unit_transport_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

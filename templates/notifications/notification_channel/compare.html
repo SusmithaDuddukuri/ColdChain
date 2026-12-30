@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Compare notification channels{% endblock %}
+{% block theme %}theme-notifications{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'notifications:index' %}">Notifications</a>
+  <span>/</span>
+  <a href="{% url 'notifications:notification_channel_list' %}">Notification Channels</a>
+  <span>/</span>
+  <span>Compare</span>
+</nav>
+<header class="page-head">
+  <h1>Compare notification channels</h1>
+  <a class="btn btn-ghost" href="{% url 'notifications:notification_channel_list' %}">← Back to list</a>
+</header>
+<p class="muted">Highlighted rows are different.</p>
+<div class="card table-wrap">
+  <table class="table compare">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th><a href="{{ first.get_absolute_url }}">{{ first }}</a></th>
+        <th><a href="{{ second.get_absolute_url }}">{{ second }}</a></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="{% if first.status != second.status %}differs{% endif %}">
+        <th>Status</th>
+        <td>{{ first.get_status_display }}</td>
+        <td>{{ second.get_status_display }}</td>
+      </tr>
+      <tr class="{% if first.provider_name != second.provider_name %}differs{% endif %}">
+        <th>Provider name</th>
+        <td>
+          {{ first.provider_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.provider_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.sender_id != second.sender_id %}differs{% endif %}">
+        <th>Sender id</th>
+        <td>
+          {{ first.sender_id|default:"—" }}
+        </td>
+        <td>
+          {{ second.sender_id|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.daily_limit != second.daily_limit %}differs{% endif %}">
+        <th>Daily limit</th>
+        <td>
+          {{ first.daily_limit|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.daily_limit|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.enabled != second.enabled %}differs{% endif %}">
+        <th>Enabled</th>
+        <td>
+          {% if first.enabled %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+        <td>
+          {% if second.enabled %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+        </td>
+      </tr>
+      <tr class="{% if first.owner_name != second.owner_name %}differs{% endif %}">
+        <th>Owner name</th>
+        <td>
+          {{ first.owner_name|default:"—" }}
+        </td>
+        <td>
+          {{ second.owner_name|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.priority_rank != second.priority_rank %}differs{% endif %}">
+        <th>Priority rank</th>
+        <td>
+          {{ first.priority_rank|default_if_none:"—" }}
+        </td>
+        <td>
+          {{ second.priority_rank|default_if_none:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.review_on != second.review_on %}differs{% endif %}">
+        <th>Review on</th>
+        <td>
+          {{ first.review_on|date:"d M Y"|default:"—" }}
+        </td>
+        <td>
+          {{ second.review_on|date:"d M Y"|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.reference_url != second.reference_url %}differs{% endif %}">
+        <th>Reference url</th>
+        <td>
+          {{ first.reference_url|default:"—" }}
+        </td>
+        <td>
+          {{ second.reference_url|default:"—" }}
+        </td>
+      </tr>
+      <tr class="{% if first.notes != second.notes %}differs{% endif %}">
+        <th>Notes</th>
+        <td>
+          {{ first.notes|default:"—"|linebreaksbr }}
+        </td>
+        <td>
+          {{ second.notes|default:"—"|linebreaksbr }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

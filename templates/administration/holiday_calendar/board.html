@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Holiday Calendars board{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <a href="{% url 'administration:holiday_calendar_list' %}">Holiday Calendars</a>
+  <span>/</span>
+  <span>Board</span>
+</nav>
+<header class="page-head">
+  <h1>Holiday Calendars board</h1>
+  <a class="btn btn-ghost" href="{% url 'administration:holiday_calendar_list' %}">← Back to list</a>
+</header>
+<div class="board">
+  {% for column in columns %}
+    <section class="column">
+      <h2>{{ column.label }} <span class="badge">{{ column.count }}</span></h2>
+      {% for record in column.records %}
+        <article class="ticket">
+          <a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a>
+          <p>{{ record.name }}</p>
+          <dl>
+            <dt>Holiday date</dt>
+            <dd>
+              {{ record.holiday_date|date:"d M Y"|default:"—" }}
+            </dd>
+            <dt>Region name</dt>
+            <dd>
+              {{ record.region_name|default:"—" }}
+            </dd>
+            <dt>Optional holiday</dt>
+            <dd>
+              {% if record.optional_holiday %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+            </dd>
+            <dt>Working hours</dt>
+            <dd>
+              {{ record.working_hours|default_if_none:"—" }}
+            </dd>
+            <dt>Owner name</dt>
+            <dd>
+              {{ record.owner_name|default:"—" }}
+            </dd>
+          </dl>
+          {% if record.next_status %}
+            <form method="post" action="{% url 'administration:holiday_calendar_advance' record.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-ghost" type="submit">Advance →</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">Nothing here.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

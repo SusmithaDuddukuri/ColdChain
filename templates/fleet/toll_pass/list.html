@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Toll Passes{% endblock %}
+{% block theme %}theme-fleet{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'fleet:index' %}">Fleet</a>
+  <span>/</span>
+  <span>Toll Passes</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Toll Passes</h1>
+    <p class="muted">{{ total }} toll pass record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'fleet:toll_pass_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:toll_pass_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'fleet:toll_pass_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'fleet:toll_pass_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'fleet:toll_pass_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'fleet:toll_pass_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'fleet:toll_pass_create' %}">＋ New toll pass</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Auto recharge</span>
+    <select class="input" name="auto_recharge">
+      <option value="">Any</option>
+      <option value="yes" {% if request.GET.auto_recharge == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if request.GET.auto_recharge == "no" %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Balance units from</span>
+        <input class="input" type="number" name="balance_units_from" value="{{ request.GET.balance_units_from }}">
+      </label>
+      <label class="field">
+        <span>Balance units to</span>
+        <input class="input" type="number" name="balance_units_to" value="{{ request.GET.balance_units_to }}">
+      </label>
+      <label class="field">
+        <span>Expiry date from</span>
+        <input class="input" type="date" name="expiry_date_from" value="{{ request.GET.expiry_date_from }}">
+      </label>
+      <label class="field">
+        <span>Expiry date to</span>
+        <input class="input" type="date" name="expiry_date_to" value="{{ request.GET.expiry_date_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'fleet:toll_pass_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'fleet:toll_pass_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "toll_network" %}asc{% elif sort == "-toll_network" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "toll_network" %}-{% endif %}toll_network">Toll network</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "balance_units" %}asc{% elif sort == "-balance_units" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "balance_units" %}-{% endif %}balance_units">Balance units</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "expiry_date" %}asc{% elif sort == "-expiry_date" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "expiry_date" %}-{% endif %}expiry_date">Expiry date</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "auto_recharge" %}asc{% elif sort == "-auto_recharge" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "auto_recharge" %}-{% endif %}auto_recharge">Auto recharge</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Toll network">
+            {{ record.toll_network|default:"—" }}
+          </td>
+          <td data-label="Balance units">
+            {{ record.balance_units|default_if_none:"—" }}
+          </td>
+          <td data-label="Expiry date">
+            {{ record.expiry_date|date:"d M Y"|default:"—" }}
+          </td>
+          <td data-label="Auto recharge">
+            {% if record.auto_recharge %}<span class="pill pill-yes">Yes</span>{% else %}<span class="pill pill-no">No</span>{% endif %}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:toll_pass_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'fleet:toll_pass_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'fleet:toll_pass_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No toll passes match. 
+            <a href="{% url 'fleet:toll_pass_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

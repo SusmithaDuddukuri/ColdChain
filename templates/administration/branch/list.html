@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Branches{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <span>Branches</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Branches</h1>
+    <p class="muted">{{ total }} branch record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'administration:branch_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'administration:branch_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'administration:branch_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'administration:branch_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'administration:branch_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'administration:branch_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'administration:branch_create' %}">＋ New branch</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Employee count from</span>
+        <input class="input" type="number" name="employee_count_from" value="{{ request.GET.employee_count_from }}">
+      </label>
+      <label class="field">
+        <span>Employee count to</span>
+        <input class="input" type="number" name="employee_count_to" value="{{ request.GET.employee_count_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'administration:branch_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'administration:branch_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "city" %}asc{% elif sort == "-city" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "city" %}-{% endif %}city">City</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "region_name" %}asc{% elif sort == "-region_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "region_name" %}-{% endif %}region_name">Region name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "manager_name" %}asc{% elif sort == "-manager_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "manager_name" %}-{% endif %}manager_name">Manager name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "employee_count" %}asc{% elif sort == "-employee_count" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "employee_count" %}-{% endif %}employee_count">Employee count</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="City">
+            {{ record.city|default:"—" }}
+          </td>
+          <td data-label="Region name">
+            {{ record.region_name|default:"—" }}
+          </td>
+          <td data-label="Manager name">
+            {{ record.manager_name|default:"—" }}
+          </td>
+          <td data-label="Employee count">
+            {{ record.employee_count|default_if_none:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'administration:branch_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'administration:branch_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'administration:branch_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No branches match. 
+            <a href="{% url 'administration:branch_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · FrostLine</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+  <script src="{% static 'js/early.js' %}"></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="{% block theme %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-btn" type="button" data-menu aria-label="Show or hide menu" aria-expanded="true">☰</button>
+    <a class="brand" href="{% url 'dashboard' %}"><span class="logo">❄</span> FrostLine</a>
+    {% if user.is_authenticated %}
+    <form class="global-search" action="{% url 'search' %}" method="get">
+      <input type="search" name="q" placeholder="Search code or name…" aria-label="Search all records" minlength="2" required>
+    </form>
+    {% endif %}
+    <a class="top-link" href="{% url 'about' %}">About</a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">◐</button>
+    {% if user.is_authenticated %}
+    <details class="user-menu">
+      <summary data-test="usermenu">
+        {% include "partials/avatar.html" %}
+        <span class="user-name">{{ user.first_name|default:user.username }}</span> ▾
+      </summary>
+      <div class="dropdown">
+        <strong>{{ user.get_full_name|default:user.username }}</strong>
+        <small>{{ user.email|default:"No email added" }}</small>
+        <a href="{% url 'profile' %}">👤 My profile</a>
+        <a href="{% url 'profile_edit' %}">✏️ Edit profile</a>
+        <a href="{% url 'password_change' %}">🔑 Change password</a>
+        <a href="{% url 'about' %}">ℹ️ About</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" data-test="signout">🚪 Sign out</button>
+        </form>
+      </div>
+    </details>
+    {% else %}
+    <a class="btn btn-sm btn-light push" href="{% url 'login' %}">Sign in</a>
+    {% endif %}
+  </header>
+  <aside class="sidebar" data-sidebar>
+    <a class="nav-link" href="{% url 'dashboard' %}">🏠 Dashboard</a>
+    {% if user.is_authenticated %}
+      {% for group in nav_groups %}
+        <details class="nav-group" {% if group.open %}open{% endif %}>
+          <summary>{{ group.title }}</summary>
+          {% for module in group.modules %}
+            <a href="{{ module.url }}" {% if module.active %}class="active"{% endif %}>{{ module.icon }} {{ module.title }}</a>
+          {% endfor %}
+        </details>
+      {% endfor %}
+      <a class="nav-link" href="{% url 'profile' %}">👤 My profile</a>
+    {% endif %}
+    <a class="nav-link" href="{% url 'about' %}">ℹ️ About</a>
+  </aside>
+  <main id="main" class="main">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+    <footer class="foot">FrostLine · Cold-chain logistics platform · <a href="{% url 'about' %}">About</a></footer>
+  </main>
+</body>
+</html>

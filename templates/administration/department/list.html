@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block theme %}theme-administration{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span>/</span>
+  <a href="{% url 'administration:index' %}">Administration</a>
+  <span>/</span>
+  <span>Departments</span>
+</nav>
+<header class="page-head">
+  <div>
+    <h1>Departments</h1>
+    <p class="muted">{{ total }} department record{{ total|pluralize }} found</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'administration:department_export' %}?{{ query }}">Export CSV</a>
+    <a class="btn btn-ghost" href="{% url 'administration:department_print' %}?{{ query }}">Print view</a>
+    <a class="btn btn-ghost" data-test="report" href="{% url 'administration:department_report' %}?{{ query }}">Report</a>
+    <a class="btn btn-ghost" data-test="board" href="{% url 'administration:department_board' %}?{{ query }}">Board</a>
+    <a class="btn btn-ghost" data-test="import" href="{% url 'administration:department_import' %}">Import CSV</a>
+    <a class="btn btn-ghost" href="{% url 'administration:department_api' %}?{{ query }}">JSON</a>
+    <a class="btn btn-primary" data-test="new" href="{% url 'administration:department_create' %}">＋ New department</a>
+  </div>
+</header>
+
+<form method="get" class="filters card">
+  <label class="field">
+    <span>Search</span>
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Code, name or text">
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select class="input" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in statuses %}
+        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if request.GET.parent %}<input type="hidden" name="parent" value="{{ request.GET.parent }}">{% endif %}
+  <details class="more-filters">
+    <summary>Range filters</summary>
+    <div class="grid">
+      <label class="field">
+        <span>Headcount from</span>
+        <input class="input" type="number" name="headcount_from" value="{{ request.GET.headcount_from }}">
+      </label>
+      <label class="field">
+        <span>Headcount to</span>
+        <input class="input" type="number" name="headcount_to" value="{{ request.GET.headcount_to }}">
+      </label>
+      <label class="field">
+        <span>Floor number from</span>
+        <input class="input" type="number" name="floor_number_from" value="{{ request.GET.floor_number_from }}">
+      </label>
+      <label class="field">
+        <span>Floor number to</span>
+        <input class="input" type="number" name="floor_number_to" value="{{ request.GET.floor_number_to }}">
+      </label>
+      <label class="field">
+        <span>Priority rank from</span>
+        <input class="input" type="number" name="priority_rank_from" value="{{ request.GET.priority_rank_from }}">
+      </label>
+      <label class="field">
+        <span>Priority rank to</span>
+        <input class="input" type="number" name="priority_rank_to" value="{{ request.GET.priority_rank_to }}">
+      </label>
+      <label class="field">
+        <span>Review on from</span>
+        <input class="input" type="date" name="review_on_from" value="{{ request.GET.review_on_from }}">
+      </label>
+      <label class="field">
+        <span>Review on to</span>
+        <input class="input" type="date" name="review_on_to" value="{{ request.GET.review_on_to }}">
+      </label>
+    </div>
+  </details>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-test="filter">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'administration:department_list' %}">Reset</a>
+  </div>
+</form>
+
+<form id="bulk" class="bulk" method="post" action="{% url 'administration:department_bulk' %}">
+  {% csrf_token %}
+  <select class="input" name="action" aria-label="Bulk action">
+    <option value="">With selected…</option>
+    <option value="advance">Advance status</option>
+    <option value="compare">Compare two</option>
+    <option value="delete">Delete</option>
+  </select>
+  <button class="btn btn-ghost" type="submit" data-test="bulk">Run</button>
+</form>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>
+          <a class="sort {% if sort == "code" %}asc{% elif sort == "-code" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "code" %}-{% endif %}code">Code</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "name" %}asc{% elif sort == "-name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "name" %}-{% endif %}name">Name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "status" %}asc{% elif sort == "-status" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "status" %}-{% endif %}status">Status</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "head_name" %}asc{% elif sort == "-head_name" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "head_name" %}-{% endif %}head_name">Head name</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "cost_centre" %}asc{% elif sort == "-cost_centre" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "cost_centre" %}-{% endif %}cost_centre">Cost centre</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "headcount" %}asc{% elif sort == "-headcount" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "headcount" %}-{% endif %}headcount">Headcount</a>
+        </th>
+        <th>
+          <a class="sort {% if sort == "floor_number" %}asc{% elif sort == "-floor_number" %}desc{% endif %}"
+             href="?{{ sort_query }}&amp;sort={% if sort == "floor_number" %}-{% endif %}floor_number">Floor number</a>
+        </th>
+        <th class="right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ record.pk }}" form="bulk" aria-label="Select {{ record.code }}"></td>
+          <td data-label="Code"><a class="code" href="{{ record.get_absolute_url }}">{{ record.code }}</a></td>
+          <td data-label="Name">{{ record.name }}</td>
+          <td data-label="Status"><span class="badge badge-{{ record.status|lower }}">{{ record.get_status_display }}</span></td>
+          <td data-label="Head name">
+            {{ record.head_name|default:"—" }}
+          </td>
+          <td data-label="Cost centre">
+            {{ record.cost_centre|default:"—" }}
+          </td>
+          <td data-label="Headcount">
+            {{ record.headcount|default_if_none:"—" }}
+          </td>
+          <td data-label="Floor number">
+            {{ record.floor_number|default_if_none:"—" }}
+          </td>
+          <td class="right nowrap">
+            <a class="btn btn-sm btn-ghost" href="{% url 'administration:department_detail' record.pk %}">View</a>
+            <a class="btn btn-sm btn-ghost" href="{% url 'administration:department_update' record.pk %}">Edit</a>
+            <a class="btn btn-sm btn-danger" href="{% url 'administration:department_delete' record.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            No departments match. 
+            <a href="{% url 'administration:department_create' %}">Create the first one</a>.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}
