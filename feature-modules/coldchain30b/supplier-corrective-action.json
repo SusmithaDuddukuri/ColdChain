@@ -1,0 +1,17 @@
+﻿{
+    "id":  "supplier-corrective-action",
+    "name":  "Add supplier corrective action",
+    "description":  "Track supplier corrective actions and follow-up verification.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
