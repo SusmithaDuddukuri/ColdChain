@@ -1,0 +1,17 @@
+﻿{
+    "id":  "storage-zone-mapping",
+    "name":  "Add storage zone mapping",
+    "description":  "Maintain storage zone details and their assigned operating conditions.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
