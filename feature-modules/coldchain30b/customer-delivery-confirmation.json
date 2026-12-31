@@ -1,0 +1,17 @@
+﻿{
+    "id":  "customer-delivery-confirmation",
+    "name":  "Add customer delivery confirmation",
+    "description":  "Maintain customer confirmation records for completed deliveries.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
