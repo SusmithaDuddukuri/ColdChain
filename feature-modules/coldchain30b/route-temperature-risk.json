@@ -1,0 +1,17 @@
+﻿{
+    "id":  "route-temperature-risk",
+    "name":  "Add route temperature risk",
+    "description":  "Assess route conditions that may affect temperature-controlled shipments.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
