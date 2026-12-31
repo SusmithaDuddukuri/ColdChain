@@ -1,0 +1,17 @@
+﻿{
+    "id":  "stock-rotation-audit",
+    "name":  "Add stock rotation audit",
+    "description":  "Record stock rotation checks and identify rotation exceptions.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
