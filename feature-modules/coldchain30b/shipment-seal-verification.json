@@ -1,0 +1,17 @@
+﻿{
+    "id":  "shipment-seal-verification",
+    "name":  "Add shipment seal verification",
+    "description":  "Capture shipment seal identifiers and dispatch or receiving verification.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
