@@ -1,0 +1,17 @@
+﻿{
+    "id":  "compressor-maintenance-register",
+    "name":  "Add compressor maintenance register",
+    "description":  "Track compressor maintenance activities, service history and next due dates.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
