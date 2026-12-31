@@ -1,0 +1,17 @@
+﻿{
+    "id":  "cold-room-defrost-scheduler",
+    "name":  "Add cold room defrost scheduler",
+    "description":  "Schedule defrost activities and track their completion across cold storage units.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
