@@ -1,0 +1,17 @@
+﻿{
+    "id":  "vehicle-inspection-checklist",
+    "name":  "Add vehicle inspection checklist",
+    "description":  "Record vehicle readiness checks before cold-chain transport.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
