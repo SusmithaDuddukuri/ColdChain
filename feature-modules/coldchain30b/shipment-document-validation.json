@@ -1,0 +1,17 @@
+﻿{
+    "id":  "shipment-document-validation",
+    "name":  "Add shipment document validation",
+    "description":  "Validate shipment documentation completeness before dispatch.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
