@@ -1,0 +1,17 @@
+﻿{
+    "id":  "cooling-system-performance",
+    "name":  "Add cooling system performance",
+    "description":  "Monitor cooling system performance measurements and operational status.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
