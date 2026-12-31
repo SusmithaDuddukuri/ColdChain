@@ -1,0 +1,17 @@
+﻿{
+    "id":  "shipment-geofence-events",
+    "name":  "Add shipment geofence events",
+    "description":  "Record shipment arrival and departure events at configured locations.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
