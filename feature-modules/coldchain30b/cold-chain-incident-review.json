@@ -1,0 +1,17 @@
+﻿{
+    "id":  "cold-chain-incident-review",
+    "name":  "Add cold-chain incident review",
+    "description":  "Document incident investigations, findings and resolution activities.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
