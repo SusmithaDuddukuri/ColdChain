@@ -1,0 +1,17 @@
+﻿{
+    "id":  "delivery-receiving-inspection",
+    "name":  "Add delivery receiving inspection",
+    "description":  "Capture receiving checks and condition observations at delivery.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
