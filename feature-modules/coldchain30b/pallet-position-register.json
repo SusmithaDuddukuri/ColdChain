@@ -1,0 +1,17 @@
+﻿{
+    "id":  "pallet-position-register",
+    "name":  "Add pallet position register",
+    "description":  "Track pallet positions and storage allocation within warehouse zones.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
