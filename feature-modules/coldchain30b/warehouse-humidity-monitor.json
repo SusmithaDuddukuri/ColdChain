@@ -1,0 +1,17 @@
+﻿{
+    "id":  "warehouse-humidity-monitor",
+    "name":  "Add warehouse humidity monitor",
+    "description":  "Record humidity observations for temperature-sensitive storage areas.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
