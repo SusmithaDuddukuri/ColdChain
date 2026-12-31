@@ -1,0 +1,17 @@
+﻿{
+    "id":  "refrigerated-vehicle-capacity",
+    "name":  "Add refrigerated vehicle capacity",
+    "description":  "Track usable refrigerated vehicle capacity and shipment allocations.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
