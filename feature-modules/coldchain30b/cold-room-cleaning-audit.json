@@ -1,0 +1,17 @@
+﻿{
+    "id":  "cold-room-cleaning-audit",
+    "name":  "Add cold room cleaning audit",
+    "description":  "Record cold room cleaning inspections and corrective actions.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
