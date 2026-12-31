@@ -1,0 +1,17 @@
+﻿{
+    "id":  "cold-chain-service-level",
+    "name":  "Add cold-chain service level",
+    "description":  "Summarize service performance using delivery and handling indicators.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
