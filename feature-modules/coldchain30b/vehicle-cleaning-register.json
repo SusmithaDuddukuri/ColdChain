@@ -1,0 +1,17 @@
+﻿{
+    "id":  "vehicle-cleaning-register",
+    "name":  "Add vehicle cleaning register",
+    "description":  "Maintain vehicle cleaning schedules and hygiene inspection records.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
