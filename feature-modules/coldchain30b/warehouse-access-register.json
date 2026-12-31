@@ -1,0 +1,17 @@
+﻿{
+    "id":  "warehouse-access-register",
+    "name":  "Add warehouse access register",
+    "description":  "Maintain access records for controlled cold storage areas.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
