@@ -1,0 +1,17 @@
+﻿{
+    "id":  "inventory-hold-release",
+    "name":  "Add inventory hold release",
+    "description":  "Manage inventory hold reasons, review decisions and release records.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
