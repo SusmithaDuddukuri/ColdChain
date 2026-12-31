@@ -1,0 +1,17 @@
+﻿{
+    "id":  "quarantine-stock-register",
+    "name":  "Add quarantine stock register",
+    "description":  "Track quarantined stock and its inspection and disposition status.",
+    "application":  "ColdChain",
+    "status":  "planned",
+    "createdAt":  "2026-12-31",
+    "fields":  [
+                   "recordId",
+                   "reference",
+                   "location",
+                   "status",
+                   "notes",
+                   "createdAt",
+                   "updatedAt"
+               ]
+}
